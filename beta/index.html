@@ -1238,6 +1238,7 @@
       <button type="button" class="c2Item" id="itemTargetsLink" onclick="openScreen('itemtargets')" hidden><span class="ic" style="background:#fdf1e0"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#a8702f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 3"></path></svg></span><span class="title">تارجت الأصناف</span><span class="chev"></span></button>
       <button type="button" class="c2Item" id="itemSalesLink" onclick="openScreen('itemsales')"><span class="ic" style="background:#eeeaf8"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#5b4a9c" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"></path><path d="M7 15l4-4 3 3 5-6"></path></svg></span><span class="title">مبيعات الأصناف</span><span class="chev"></span></button>
       <button type="button" class="c2Item" id="itemBalancesLink" onclick="openScreen('itembalances')" hidden><span class="ic" style="background:#e7eefa"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#2b5fa8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8l9 5 9-5z"></path><path d="M12 13v8"></path><path d="M3 8v8l9 5 9-5V8"></path></svg></span><span class="title">رصيد الأصناف بالمندوب</span><span class="chev"></span></button>
+      <button type="button" class="c2Item" id="stockValueLink" onclick="openScreen('stockvalue')" hidden><span class="ic" style="background:#e6f3eb"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#2b7a4f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle><path d="M6 12h.01M18 12h.01"></path></svg></span><span class="title">قيمة البضاعة عند المناديب</span><span class="chev"></span></button>
       <button type="button" class="c2Item" id="staleReasonsLink" onclick="openScreen('stalereasons')" hidden><span class="ic" style="background:#fbe9e5"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#b3412e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"></path></svg></span><span class="title">تقرير أسباب الركود</span><span class="chev"></span></button>
       <button type="button" class="c2Item" id="fieldCheckTestLink" onclick="openScreen('fieldchecktest')" hidden><span class="ic" style="background:#eeeaf8"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#5b4a9c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"></path></svg></span><span class="title">🧪 اختبار فحص الموقع (تجريبي)</span><span class="chev"></span></button>
     </div>
@@ -1554,6 +1555,23 @@
     </div>
     <div style="color:var(--muted); font-size:12.5px; text-align:center; padding:4px 8px;">
       الرصيد = آخر جرد مسجّل + التوريد بعده − صافي المبيعات بعده (المرتجع بيتحسب لصالح الرصيد) — شاشة مشاهدة فقط
+    </div>
+  </div>
+
+  <!-- ============ شاشة قيمة البضاعة عند كل مندوب (للمشرفين) ============ -->
+  <div id="viewStockValue" hidden>
+    <div class="card">
+      <div class="cardTitle" id="svTitle">قيمة البضاعة عند كل مندوب</div>
+      <div id="svList"></div>
+      <div class="totalBar">
+        <span>إجمالي قيمة البضاعة عند كل المناديب</span>
+        <span class="val" id="svTotal">0</span>
+      </div>
+      <button class="whatsapp" style="margin-top:12px; width:100%;" onclick="exportStockValueExcel_()">📤 تصدير إكسل</button>
+    </div>
+    <div style="color:var(--muted); font-size:12.5px; text-align:center; padding:4px 8px;">
+      القيمة = رصيد كل صنف (زي "أرصدتي") × آخر سعر باع بيه المندوب الصنف ده — ولو المندوب عمره ما باعه، بناخد آخر سعر اتباع بيه في الشركة.
+      الأرصدة بالسالب مش بتتحسب. دوس على المندوب عشان تشوف الأصناف.
     </div>
   </div>
 
@@ -2229,7 +2247,7 @@
   });
 
   function setView(name){
-    ['viewLogin','viewOtp','viewHome','viewInvoice','viewJard','viewTawrid','viewAdmin','viewPrices','viewMyStats','viewStale','viewBalances','viewStaleBlock','viewStaleReasons','viewInvoiceHistory','viewItemSales','viewEval','viewProfile','viewSuggestion','viewProducts','viewUsage','viewRepsTargets','viewItemTargets','viewItemBalances','viewFieldCheckTest','viewAttendance'].forEach(id=>{
+    ['viewLogin','viewOtp','viewHome','viewInvoice','viewJard','viewTawrid','viewAdmin','viewPrices','viewMyStats','viewStale','viewBalances','viewStaleBlock','viewStaleReasons','viewInvoiceHistory','viewItemSales','viewEval','viewProfile','viewSuggestion','viewProducts','viewUsage','viewRepsTargets','viewItemTargets','viewItemBalances','viewStockValue','viewFieldCheckTest','viewAttendance'].forEach(id=>{
       document.getElementById(id).hidden = (id !== name);
     });
     // حساب الموارد البشرية مفيش عنده "رئيسية" يرجعلها، فالزرار ده مالوش معنى بالنسبالهم —
@@ -2724,6 +2742,7 @@
     document.getElementById('usageLink').hidden = !state.isOwner;
     document.getElementById('repsTargetsLink').hidden = !(state.isAdmin || state.isOwner);
     document.getElementById('itemBalancesLink').hidden = !(state.isAdmin || state.isOwner);
+    document.getElementById('stockValueLink').hidden = !(state.isAdmin || state.isOwner);
     document.getElementById('itemTargetsLink').hidden = !(state.isAdmin || state.isOwner);
     document.getElementById('fieldCheckTestLink').hidden = !state.isOwner;
     // الحضور والانصراف للمناديب بس — المشرفين وصاحب الحساب مش مطلوب منهم يسجلوا حضور لنفسهم
@@ -3338,6 +3357,7 @@
     if(name === 'repstargets'){ loadRepsTargets(state.rtMonth_ || ''); return; }
     if(name === 'itemtargets'){ loadItemTargets(state.itMonth_ || ''); return; }
     if(name === 'itembalances'){ loadItemBalances_(); return; }
+    if(name === 'stockvalue'){ loadStockValue_(); return; }
     if(name === 'fieldchecktest'){ setView('viewFieldCheckTest'); return; }
     if(name === 'attendance'){ loadAttendance_(state.isAdmin ? '__ALL__' : '', state.attMonth_ || ''); return; }
     if(name === 'balances'){ loadBalances(); return; }
@@ -3550,6 +3570,70 @@
   function itToggleMainPct_(){
     var on = document.getElementById('itMainPctCheck').checked;
     document.getElementById('itMainPctInput').hidden = !on;
+  }
+  // ============ قيمة البضاعة عند كل مندوب (للمشرفين) — دالة SQL جديدة api_rep_stock_value_ ============
+  function loadStockValue_(){
+    document.getElementById('pageTitle').textContent = 'قيمة البضاعة عند المناديب';
+    document.getElementById('pageSub').textContent = state.user.name;
+    showLoading(true);
+    callDirectRpc_('api_rep_stock_value_', [state.auth])
+      .then(function(d){
+        showLoading(false);
+        state.svData_ = d;
+        renderStockValue_(d);
+        setView('viewStockValue');
+      })
+      .catch(onError);
+  }
+  function renderStockValue_(d){
+    var rows = d.rows || [];
+    document.getElementById('svTitle').textContent = 'قيمة البضاعة عند كل مندوب — ' + rows.length + ' مندوب';
+    document.getElementById('svTotal').textContent = fmt(d.total) + ' ج.م';
+    if(!rows.length){
+      document.getElementById('svList').innerHTML = '<div class="empty">مفيش بضاعة عند أي مندوب دلوقتي</div>';
+      return;
+    }
+    document.getElementById('svList').innerHTML = rows.map(function(r){
+      var items = (r.items || []).map(function(it){
+        return '<div style="display:flex; justify-content:space-between; gap:8px; font-size:13px; padding:5px 0; border-top:1px dashed var(--border);">' +
+          '<span>' + escapeHtml(it.name) + ' <span style="color:var(--muted);">(' + fmt(it.qty) + ' × ' +
+            (it.price == null ? '<b style="color:var(--red);">مفيش سعر</b>' : fmt(it.price)) + ')</span></span>' +
+          '<b style="white-space:nowrap;">' + fmt(it.value) + '</b></div>';
+      }).join('');
+      var note = r.noPrice ? '<div class="meta" style="color:var(--red);">' + r.noPrice + ' صنف مالوش سعر بيع قبل كده (اتحسب بصفر)</div>' : '';
+      return '<details class="itemRow" style="display:block;">' +
+        '<summary style="display:flex; justify-content:space-between; align-items:center; cursor:pointer; list-style:none;">' +
+          '<div><div class="name">' + escapeHtml(r.rep) + '</div>' +
+            '<div class="meta">' + (r.branch ? '📍 ' + escapeHtml(r.branch) + ' · ' : '') + fmt(r.qty) + ' قطعة</div></div>' +
+          '<div class="total" style="white-space:nowrap;">' + fmt(r.value) + ' ج.م</div>' +
+        '</summary>' + note + '<div style="margin-top:6px;">' + items + '</div>' +
+      '</details>';
+    }).join('');
+  }
+  function exportStockValueExcel_(){
+    var d = state.svData_;
+    if(!d || !d.rows || !d.rows.length){ showMsg('مفيش بيانات لتصديرها دلوقتي', 'error'); return; }
+    showLoading(true);
+    var rows = [];
+    d.rows.forEach(function(r){
+      (r.items || []).forEach(function(it){
+        rows.push([r.rep, r.branch || '—', it.name, Number(it.qty), it.price == null ? 'مفيش سعر' : Number(it.price), Number(it.value)]);
+      });
+      rows.push([r.rep, r.branch || '—', 'إجمالي المندوب', Number(r.qty), '', Number(r.value)]);
+    });
+    var opts = {
+      fileName: 'قيمة البضاعة عند المناديب',
+      reportTitle: 'قيمة البضاعة عند المناديب (بآخر سعر بيع)',
+      meta: [['التاريخ', new Date().toLocaleDateString('ar-EG')]],
+      headers: ['المندوب', 'الفرع', 'الصنف', 'الرصيد', 'آخر سعر بيع', 'القيمة'],
+      rows: rows,
+      totalsLabel: 'إجمالي قيمة البضاعة عند كل المناديب',
+      totalsValue: Number(d.total || 0),
+      totalsIsCurrency: true,
+    };
+    buildExcelBlob(opts)
+      .then(function(r){ showLoading(false); triggerBlobDownload(r.blob, r.fileName); })
+      .catch(onError);
   }
   // ============ رصيد الأصناف بالمندوب — فلترة بالصنف (للمشرفين) ============
   function loadItemBalances_(){
