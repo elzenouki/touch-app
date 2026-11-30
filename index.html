@@ -1443,11 +1443,16 @@
   <div id="viewItemSales" hidden>
     <div class="card" id="itemSalesRepPickerCard" hidden>
       <div class="cardTitle">اختار المندوب</div>
-      <select id="itemSalesRepSelect" onchange="loadItemSalesReport(this.value, document.getElementById('itemSalesMonthSelect').value)"></select>
+      <select id="itemSalesRepSelect" onchange="loadItemSalesReport(this.value, document.getElementById('itemSalesMonthSelect').value, state.itemSalesAccount_ || '')"></select>
     </div>
     <div class="card">
       <div class="cardTitle">اختار الشهر</div>
-      <select id="itemSalesMonthSelect" onchange="loadItemSalesReport(currentItemSalesRep_(), this.value)"></select>
+      <select id="itemSalesMonthSelect" onchange="loadItemSalesReport(currentItemSalesRep_(), this.value, state.itemSalesAccount_ || '')"></select>
+    </div>
+    <div class="card" id="itemSalesAccountCard" hidden>
+      <div class="cardTitle">الحساب</div>
+      <select id="itemSalesAccountSelect" onchange="loadItemSalesReport(currentItemSalesRep_(), document.getElementById('itemSalesMonthSelect').value, this.value)"></select>
+      <div class="meta" style="margin-top:6px;">كل فروع جملة ماركت حساب واحد، وكل فروع اسواق فتح الله حساب واحد</div>
     </div>
     <div class="card">
       <div class="cardTitle">إجمالي الشهر</div>
@@ -3351,7 +3356,7 @@
     if(name === 'admin'){ loadAdmin(); return; }
     if(name === 'prices'){ loadPrices(); return; }
     if(name === 'mystats'){ loadMyStats(); return; }
-    if(name === 'itemsales'){ loadItemSalesReport(); return; }
+    if(name === 'itemsales'){ state.itemSalesAccount_ = ''; loadItemSalesReport(); return; }
     if(name === 'eval'){ loadEval(); return; }
     if(name === 'stale'){ loadStale(''); return; }
     if(name === 'stalereasons'){ loadStaleReasons(); return; }
@@ -5184,14 +5189,23 @@
     btn.textContent = box.hidden ? 'التفاصيل ▾' : 'إخفاء التفاصيل ▴';
   }
 
-  function loadItemSalesReport(repName, monthKey){
+  function loadItemSalesReport(repName, monthKey, account){
     document.getElementById('pageTitle').textContent = state.isAdmin ? 'مبيعات الأصناف الشهرية للمناديب' : 'مبيعات الأصناف الشهرية';
     document.getElementById('pageSub').textContent = state.user.name;
     showLoading(true);
-    callApi('bootstrapItemSalesReport', [state.auth, repName || '', monthKey || ''])
+    callApi('bootstrapItemSalesReport', [state.auth, repName || '', monthKey || '', account || ''])
       .then(function(data){
         showLoading(false);
         state_itemSalesRepName_ = data.repName;
+        // فلتر الحساب (جملة ماركت / اسواق فتح الله / ...) — بيظهر بس لو فيه أكتر من حساب
+        state.itemSalesAccount_ = data.account || '';
+        var accs = data.accounts || [];
+        var accCard = document.getElementById('itemSalesAccountCard');
+        accCard.hidden = !(accs.length > 1 || state.itemSalesAccount_);
+        document.getElementById('itemSalesAccountSelect').innerHTML =
+          '<option value="">🏬 كل الحسابات</option>' + accs.map(function(a){
+            return '<option value="' + escapeHtml(a) + '"' + (a === state.itemSalesAccount_ ? ' selected' : '') + '>' + escapeHtml(a) + '</option>';
+          }).join('');
         document.getElementById('pageSub').textContent = data.repName === '__ALL__' ? 'كل المناديب (الإجمالي)' : (data.repName || state.user.name);
 
         var pickerCard = document.getElementById('itemSalesRepPickerCard');
@@ -5237,10 +5251,11 @@
     });
     var repLabel = data.repName === '__ALL__' ? 'كل المناديب (الإجمالي)' : (data.repName || state.user.name);
     var opts = {
-      fileName: 'مبيعات الأصناف - ' + repLabel + ' - ' + data.monthKey,
-      reportTitle: 'تقرير مبيعات الأصناف',
+      fileName: 'مبيعات الأصناف - ' + repLabel + (data.account ? ' - ' + data.account : '') + ' - ' + data.monthKey,
+      reportTitle: 'تقرير مبيعات الأصناف' + (data.account ? ' — ' + data.account : ''),
       meta: [
         ['المندوب', repLabel],
+        ['الحساب', data.account || 'كل الحسابات'],
         ['الشهر', data.monthKey],
         ['التاريخ', new Date().toLocaleDateString('ar-EG')],
       ],
