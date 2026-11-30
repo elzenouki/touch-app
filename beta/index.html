@@ -1467,7 +1467,7 @@
       <button class="whatsapp" style="margin-top:12px; width:100%;" onclick="exportItemSalesExcel()">📤 تصدير إكسل</button>
     </div>
     <div class="card" id="itemSalesTopCard" hidden>
-      <div class="cardTitle">🏆 أكبر 3 أصناف مبيعًا في كل حساب</div>
+      <div class="cardTitle">🏆 أكبر 3 أصناف في كل حساب (بالكمية وبالقيمة)</div>
       <div id="itemSalesTopList"></div>
       <button class="whatsapp" style="margin-top:12px; width:100%;" onclick="exportItemSalesTopExcel_()">📤 تصدير إكسل</button>
     </div>
@@ -5287,13 +5287,19 @@
         '<div style="display:flex; justify-content:space-between; align-items:center;">' +
           '<div class="name">🏬 ' + escapeHtml(a.account) + '</div>' +
           '<div class="meta">' + fmt(a.netQty) + ' قطعة · ' + fmt(a.value) + '</div></div>' +
-        (a.items || []).map(function(it, i){
-          return '<div style="display:flex; justify-content:space-between; gap:8px; font-size:13.5px; padding:4px 0; border-top:1px dashed var(--border);">' +
-            '<span>' + ['🥇', '🥈', '🥉'][i] + ' ' + escapeHtml(it.name) + '</span>' +
-            '<b style="white-space:nowrap;">' + fmt(it.netQty) + ' قطعة</b></div>';
-        }).join('') +
+        itTopSub_('📦 بالكمية', a.items, function(it){ return fmt(it.netQty) + ' قطعة'; }) +
+        itTopSub_('💰 بالقيمة', a.itemsByValue, function(it){ return fmt(it.value); }) +
       '</div>';
     }).join('');
+  }
+  function itTopSub_(label, items, valFn){
+    if(!items || !items.length) return '';
+    return '<div style="font-size:12.5px; font-weight:800; color:var(--gold-d); margin-top:6px;">' + label + '</div>' +
+      items.map(function(it, i){
+        return '<div style="display:flex; justify-content:space-between; gap:8px; font-size:13.5px; padding:4px 0; border-top:1px dashed var(--border);">' +
+          '<span>' + ['🥇', '🥈', '🥉'][i] + ' ' + escapeHtml(it.name) + '</span>' +
+          '<b style="white-space:nowrap;">' + valFn(it) + '</b></div>';
+      }).join('');
   }
   function exportItemSalesTopExcel_(){
     var data = state.itemSalesExportData_;
@@ -5302,19 +5308,22 @@
     var rows = [];
     top.forEach(function(a){
       (a.items || []).forEach(function(it, i){
-        rows.push([a.account, i + 1, it.code || '', it.name, Number(it.netQty), Number(it.value)]);
+        rows.push([a.account, 'بالكمية', i + 1, it.code || '', it.name, Number(it.netQty), Number(it.value)]);
+      });
+      (a.itemsByValue || []).forEach(function(it, i){
+        rows.push([a.account, 'بالقيمة', i + 1, it.code || '', it.name, Number(it.netQty), Number(it.value)]);
       });
     });
     var repLabel = data.repName === '__ALL__' ? 'كل المناديب (الإجمالي)' : (data.repName || state.user.name);
     showLoading(true);
     buildExcelBlob({
       fileName: 'أكبر 3 أصناف في كل حساب - ' + data.monthKey,
-      reportTitle: 'أكبر 3 أصناف مبيعًا في كل حساب',
+      reportTitle: 'أكبر 3 أصناف في كل حساب (بالكمية وبالقيمة)',
       meta: [['المندوب', repLabel], ['الشهر', data.monthKey], ['التاريخ', new Date().toLocaleDateString('ar-EG')]],
-      headers: ['الحساب', 'الترتيب', 'الكود', 'اسم الصنف', 'صافي الكمية', 'القيمة'],
+      headers: ['الحساب', 'الترتيب حسب', 'الترتيب', 'الكود', 'اسم الصنف', 'صافي الكمية', 'القيمة'],
       rows: rows,
-      totalsLabel: 'إجمالي قيمة الأصناف دي',
-      totalsValue: rows.reduce(function(t, r){ return t + r[5]; }, 0),
+      totalsLabel: 'إجمالي مبيعات الحسابات',
+      totalsValue: top.reduce(function(t, a){ return t + Number(a.value || 0); }, 0),
       totalsIsCurrency: true,
     })
       .then(function(r){ showLoading(false); triggerBlobDownload(r.blob, r.fileName); })
