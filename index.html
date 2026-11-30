@@ -1673,6 +1673,7 @@
     </div>
     <div class="rtSum" id="rtSum"></div>
     <div id="rtList"></div>
+    <button class="whatsapp" id="rtExportBtn" style="margin:4px 0 12px; width:100%;" onclick="exportRepsTargetsExcel_()">📤 تصدير إكسل</button>
     <div style="color:var(--muted); font-size:12.5px; text-align:center; padding:4px 8px; line-height:1.8;">
       الصافي = البيع − المرتجع (رجوع البضاعة للشركة مش بيتخصم) · النسبة = الصافي ÷ التارجت<br>
       "المتوقع آخر الشهر" = لو كمل بنفس معدل البيع لحد آخر الشهر
@@ -3473,6 +3474,7 @@
       .catch(onError);
   }
   function renderRepsTargets_(d){
+    state.rtData_ = d;
     const T = d.totals || {};
     document.getElementById('rtSummaryNote').textContent = d.current
       ? ('عدّى ' + d.elapsed + ' يوم من ' + d.totalDays + ' · فاضل ' + d.daysLeft + ' يوم بالنهارده')
@@ -3520,6 +3522,41 @@
         '</div>' + hint +
       '</div>';
     }).join('');
+  }
+
+  // تصدير مبيعات وتارجت المناديب للشهر المختار — نفس الأرقام اللي على الشاشة
+  function exportRepsTargetsExcel_(){
+    const d = state.rtData_;
+    if(!d || !(d.rows || []).length){ showMsg('مفيش بيانات لتصديرها دلوقتي', 'error'); return; }
+    const p = String(d.monthKey || '').split('-');
+    const monthName = p.length === 2 ? EVAL_MONTHS_AR_[Number(p[1]) - 1] + ' ' + p[0] : (d.monthKey || '');
+    const T = d.totals || {};
+    const num = function(v){ return v == null || v === '' ? '' : Number(v); };
+    const headers = ['المندوب', 'الفرع', 'أيام البيع', 'البيع', 'المرتجع', 'الصافي', 'التارجت', 'نسبة التحقيق %', 'الباقي']
+      .concat(d.current ? ['محتاج في اليوم', 'المتوقع آخر الشهر %'] : []);
+    const rows = (d.rows || []).map(function(r){
+      const hasT = r.target != null && Number(r.target) > 0;
+      const row = [r.name, (r.branches || []).join('، ') || '—', num(r.days), num(r.gross), num(r.ret), num(r.net),
+        hasT ? Number(r.target) : 'مفيش تارجت', hasT ? num(r.pct) : '', hasT ? Math.max(0, Number(r.remaining) || 0) : ''];
+      if(d.current) row.push(hasT && Number(r.pct) < 100 ? num(r.needPerDay) : '', hasT ? num(r.forecast) : '');
+      return row;
+    });
+    const meta = [['الشهر', monthName], ['إجمالي التارجت', T.target ? fmt(T.target) : '—'],
+      ['نسبة التحقيق', T.pct == null ? '—' : T.pct + '%'], ['حققوا التارجت', T.withTarget ? T.achieved + ' من ' + T.withTarget : '—']];
+    if(d.current) meta.push(['الأيام', 'عدّى ' + d.elapsed + ' من ' + d.totalDays + ' · فاضل ' + d.daysLeft]);
+    showLoading(true);
+    buildExcelBlob({
+      fileName: 'مبيعات وتارجت المناديب - ' + monthName,
+      reportTitle: 'مبيعات وتارجت المناديب — ' + monthName,
+      meta: meta,
+      headers: headers,
+      rows: rows,
+      totalsLabel: 'صافي مبيعات المناديب',
+      totalsValue: Number(T.net || 0),
+      totalsIsCurrency: true,
+    })
+      .then(function(r){ showLoading(false); triggerBlobDownload(r.blob, r.fileName); })
+      .catch(onError);
   }
 
   document.addEventListener('click', function(e){
@@ -7378,7 +7415,32 @@
   }
 
   // ============ مشاركة/تنزيل ملف Excel ============
+  // الآيفون بيتجاهل التنزيل بـ <a download> (خصوصًا من التطبيق المتثبّت على الشاشة الرئيسية) —
+  // فبنفتح قايمة المشاركة (حفظ في الملفات / واتساب). ولو سفاري رفض لأن وقت الضغطة عدّى (تجهيز الملف
+  // بياخد وقت)، بنطلّع زرار "احفظ الملف" والضغطة عليه بتفتح القايمة على طول.
+  const IS_IOS_ = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function iosSaveFile_(blob, name){
+    const file = new File([blob], name, { type: blob.type || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    navigator.share({ files: [file] }).catch(function(e){
+      if(e && e.name === 'AbortError') return;
+      const ov = document.createElement('div');
+      ov.style.cssText = 'position:fixed; inset:0; z-index:99999; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; padding:16px;';
+      ov.innerHTML = '<div class="card" style="max-width:360px; width:100%; text-align:center; margin:0;">' +
+        '<div style="font-weight:800; margin-bottom:6px;">✔ الملف جاهز</div>' +
+        '<div style="font-size:13px; color:var(--muted); margin-bottom:12px;"><bdi>' + escapeHtml(name) + '</bdi><br>دوس «احفظ الملف» واختار «حفظ في الملفات» أو ابعته على واتساب</div>' +
+        '<button type="button" class="primary" style="width:100%; margin-bottom:8px;">📥 احفظ الملف</button>' +
+        '<button type="button" class="ghost" style="width:100%;">إلغاء</button></div>';
+      const btns = ov.querySelectorAll('button');
+      btns[0].onclick = function(){
+        ov.remove();
+        navigator.share({ files: [file] }).catch(function(e2){ if(!(e2 && e2.name === 'AbortError')) showMsg('ماقدرتش أفتح قايمة الحفظ — جرّب من Safari', 'error'); });
+      };
+      btns[1].onclick = function(){ ov.remove(); };
+      document.body.appendChild(ov);
+    });
+  }
   function triggerBlobDownload(blob, fileName){
+    if(IS_IOS_ && navigator.share){ iosSaveFile_(blob, fileName + '.xlsx'); return; }
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
