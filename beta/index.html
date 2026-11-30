@@ -1762,6 +1762,7 @@
       <div style="color:var(--muted); font-size:13px; text-align:center; padding:6px 4px;" id="staleReasonsEmptyMsg" hidden>
         لسه محدش كتب أي سبب ركود
       </div>
+      <button class="whatsapp" style="margin-top:12px; width:100%;" onclick="exportStaleReasonsExcel_()">📤 تصدير إكسل</button>
     </div>
   </div>
 
@@ -4873,6 +4874,29 @@
         );
       }).join('');
     }
+  }
+
+  // تصدير أسباب الركود — بنفس فلتر اسم المندوب المكتوب على الشاشة (لو فيه)
+  function exportStaleReasonsExcel_(){
+    var q = (document.getElementById('staleReasonsRepFilter_').value || '').trim();
+    var ql = q.toLowerCase();
+    var items = (state.staleReasonsAll_ || []).filter(function(it){
+      return !ql || String(it.rep || '').toLowerCase().indexOf(ql) !== -1;
+    });
+    if(!items.length){ showMsg('مفيش أسباب لتصديرها', 'error'); return; }
+    showLoading(true);
+    buildExcelBlob({
+      fileName: 'أسباب الركود' + (q ? ' - ' + q : ''),
+      reportTitle: 'تقرير أسباب الركود',
+      meta: [['التاريخ', new Date().toLocaleDateString('ar-EG')]].concat(q ? [['فلتر المندوب', q]] : []),
+      headers: ['المندوب', 'الفرع', 'كود الصنف', 'الصنف', 'سبب الركود', 'تاريخ الكتابة'],
+      rows: items.map(function(it){ return [it.rep || '', it.branch || '', it.code || '', it.name || '', it.reason || '', it.date || '']; }),
+      totalsLabel: 'عدد الأسباب',
+      totalsValue: items.length,
+      totalsIsCurrency: false,
+    })
+      .then(function(r){ showLoading(false); triggerBlobDownload(r.blob, r.fileName); })
+      .catch(onError);
   }
 
   // ============ صفحة مبيعاتي (مشاهدة فقط) ============
