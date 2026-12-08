@@ -1518,8 +1518,13 @@
     </div>
     <div class="card" id="staleCommonCard" hidden>
       <div class="cardTitle">الرواكد المشتركة عند كل المناديب</div>
-      <div class="meta">الأصناف الراكدة في فرعين أو أكتر — سطر لكل صنف عند كل مندوب، والأصناف المشتركة في فروع أكتر فوق</div>
-      <button class="whatsapp" style="margin-top:10px; width:100%;" onclick="exportStaleCommonExcel_()">📊 إكسل الرواكد المشتركة</button>
+      <div style="color:var(--muted); font-size:13px;">الأصناف الراكدة في فرعين أو أكتر، ومين المندوب اللي عنده كل صنف — الأكتر انتشارًا فوق</div>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button class="whatsapp" id="staleCommonShowBtn" style="flex:1;" onclick="toggleStaleCommon_()">👁️ اعرض التقرير</button>
+        <button class="whatsapp" style="flex:1;" onclick="exportStaleCommonExcel_()">📊 إكسل</button>
+      </div>
+      <div id="staleCommonSummary" style="margin:12px 0 6px; font-size:14px; color:var(--navy);" hidden></div>
+      <div id="staleCommonList" hidden></div>
     </div>
     <div class="card" id="staleSeasonFilterCard" hidden>
       <div class="cardTitle">فلتر الأصناف الموسمية</div>
@@ -2071,7 +2076,7 @@
 
   // رقم إصدار التطبيق — غيّره كل ما تعمل تحديث حقيقي، بيظهر في شاشة "إعداداتي" تحت زرار الحفظ
   // عشان لو مندوب فيه مشكلة تقدر تسأله "شايف إصدار كام؟" وتعرف على طول لو لسه شايل نسخة قديمة
-  const APP_VERSION_ = 'v2.7.2';
+  const APP_VERSION_ = 'v2.7.3';
 
   // ============ عدّاد سرعة التطبيق ============
   // بيسجل آخر 25 طلب: الوقت الكلي، ووقت السيرفر (جوجل) لوحده — الفرق بينهم = وقت النت.
@@ -5403,6 +5408,10 @@
         document.getElementById('staleWindowLabel').textContent = data.windowDays;
         document.getElementById('staleTitle').textContent = 'رواكد فرع: ' + (data.branch || '—');
         document.getElementById('staleCommonCard').hidden = !state.isAdmin;
+        state.staleCommon_ = null;
+        document.getElementById('staleCommonList').hidden = true;
+        document.getElementById('staleCommonSummary').hidden = true;
+        document.getElementById('staleCommonShowBtn').textContent = '👁️ اعرض التقرير';
 
         var pickerCard = document.getElementById('staleBranchPickerCard');
         if (data.branches && data.branches.length){
@@ -5433,29 +5442,79 @@
       .catch(onError);
   }
 
-  // إكسل الرواكد المشتركة: بيحسب رواكد كل الفروع المسموحة للمسؤول (نفس قاعدة الشاشة: 21 يوم ورصيد)
-  // وبيطلّع الأصناف الراكدة في فرعين أو أكتر — سطر لكل صنف + مندوب، والأكتر انتشارًا فوق
+  // ============ الرواكد المشتركة عند كل المناديب ============
+  // بيحسب رواكد كل الفروع المسموحة للمسؤول (نفس قاعدة الشاشة: 21 يوم ورصيد) وبيرجّع الأصناف الراكدة
+  // في فرعين أو أكتر — بيتجاب مرة واحدة ويتحفظ في state.staleCommon_ للعرض والإكسل
+  function fetchStaleCommon_(){
+    if(state.staleCommon_) return Promise.resolve(state.staleCommon_);
+    return callDirectRpc_('api_stale_common_', [state.auth]).then(function(res){
+      var list = (res.rows || []).filter(function(r){ return Number(r.branchCount) >= 2; });
+      var groups = [], byCode = {};
+      list.forEach(function(r){
+        if(!byCode[r.code]){
+          byCode[r.code] = { code: r.code, name: r.name, season: r.season, branchCount: Number(r.branchCount), totalStock: 0, reps: [] };
+          groups.push(byCode[r.code]);
+        }
+        byCode[r.code].reps.push(r);
+        byCode[r.code].totalStock += Number(r.stock || 0);
+      });
+      state.staleCommon_ = { windowDays: res.windowDays, branchesChecked: res.branchesChecked, list: list, groups: groups };
+      return state.staleCommon_;
+    });
+  }
+  function staleSeasonBadge_(season){ return season === 'شتوي' ? ' ❄️' : season === 'صيفي' ? ' ☀️' : ''; }
+
+  function toggleStaleCommon_(){
+    var box = document.getElementById('staleCommonList');
+    var btn = document.getElementById('staleCommonShowBtn');
+    if(!box.hidden){
+      box.hidden = true; document.getElementById('staleCommonSummary').hidden = true;
+      btn.textContent = '👁️ اعرض التقرير'; return;
+    }
+    showLoading(true);
+    fetchStaleCommon_().then(function(d){
+      showLoading(false);
+      var sum = document.getElementById('staleCommonSummary');
+      var totalStock = d.groups.reduce(function(t, g){ return t + g.totalStock; }, 0);
+      sum.innerHTML = '<b>' + d.groups.length + '</b> صنف راكد في أكتر من فرع · <b>' + fmt(totalStock) + '</b> قطعة · من ' + d.branchesChecked + ' فرع';
+      sum.hidden = false;
+      box.innerHTML = d.groups.length ? d.groups.map(function(g){
+        return '<div class="itemRow neg" style="flex-direction:column; align-items:stretch; gap:6px;">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
+            '<div class="name">' + escapeHtml(g.name) + staleSeasonBadge_(g.season) + '</div>' +
+            '<div class="total" style="white-space:nowrap;">راكد في ' + g.branchCount + ' فرع</div>' +
+          '</div>' +
+          '<div class="meta">كود: ' + escapeHtml(String(g.code || '')) + ' · إجمالي الرصيد: ' + fmt(g.totalStock) + ' قطعة</div>' +
+          g.reps.map(function(r){
+            return '<div style="display:flex; justify-content:space-between; gap:8px; font-size:13.5px; padding:5px 0; border-top:1px dashed var(--border);">' +
+              '<span>👤 <b>' + escapeHtml(r.rep || '—') + '</b><br><span style="color:var(--muted); font-size:12.5px;">' + escapeHtml(r.branch) + '</span></span>' +
+              '<span style="white-space:nowrap; text-align:left;">' + (r.neverSold ? 'ما اتباعش' : 'واقف') + ' ' + r.days + ' يوم<br><span style="color:var(--muted); font-size:12.5px;">رصيد ' + fmt(r.stock) + '</span></span>' +
+            '</div>';
+          }).join('') +
+        '</div>';
+      }).join('') : '<div class="empty">مفيش أصناف راكدة في أكتر من فرع دلوقتي 🎉</div>';
+      box.hidden = false;
+      btn.textContent = '🙈 اخفي التقرير';
+    }).catch(onError);
+  }
+
   function exportStaleCommonExcel_(){
     showLoading(true);
-    callDirectRpc_('api_stale_common_', [state.auth])
-      .then(function(res){
-        var list = (res.rows || []).filter(function(r){ return Number(r.branchCount) >= 2; });
-        if(!list.length){ showLoading(false); showMsg('مفيش أصناف راكدة في أكتر من فرع دلوقتي 🎉', 'success'); return; }
-        var codes = {};
-        var rows = list.map(function(r){
-          codes[r.code] = 1;
-          var season = r.season === 'شتوي' ? ' ❄️' : r.season === 'صيفي' ? ' ☀️' : '';
-          return [r.name + season, r.code || '', Number(r.branchCount), r.rep || '—', r.branch,
+    fetchStaleCommon_()
+      .then(function(d){
+        if(!d.list.length){ showLoading(false); showMsg('مفيش أصناف راكدة في أكتر من فرع دلوقتي 🎉', 'success'); return; }
+        var rows = d.list.map(function(r){
+          return [r.name + staleSeasonBadge_(r.season), r.code || '', Number(r.branchCount), r.rep || '—', r.branch,
             r.neverSold ? 'ما اتباعش خالص' : 'واقف', Number(r.days), r.lastSupply || 'لسه ما اتوردش', Number(r.stock)];
         });
-        var totalStock = list.reduce(function(t, r){ return t + Number(r.stock || 0); }, 0);
+        var totalStock = d.list.reduce(function(t, r){ return t + Number(r.stock || 0); }, 0);
         return buildExcelBlob({
           fileName: 'الرواكد المشتركة عند كل المناديب - ' + new Date().toISOString().slice(0, 10),
           reportTitle: 'الرواكد المشتركة عند كل المناديب',
           meta: [
-            ['عدد الأصناف المشتركة', Object.keys(codes).length + ' صنف'],
-            ['الفروع اللي اتراجعت', res.branchesChecked + ' فرع'],
-            ['راكد يعني', 'مبيعش من ' + res.windowDays + ' يوم أو أكتر وليه رصيد'],
+            ['عدد الأصناف المشتركة', d.groups.length + ' صنف'],
+            ['الفروع اللي اتراجعت', d.branchesChecked + ' فرع'],
+            ['راكد يعني', 'مبيعش من ' + d.windowDays + ' يوم أو أكتر وليه رصيد'],
             ['التاريخ', new Date().toLocaleDateString('ar-EG')],
           ],
           headers: ['اسم الصنف', 'الكود', 'راكد في كام فرع', 'المندوب', 'الفرع', 'الحالة', 'عدد الأيام', 'آخر توريد', 'الرصيد'],
