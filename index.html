@@ -1465,6 +1465,7 @@
         <span class="val" id="itemSalesTotalValue">0</span>
       </div>
       <button class="whatsapp" style="margin-top:12px; width:100%;" onclick="exportItemSalesExcel()">📤 تصدير إكسل</button>
+      <button class="whatsapp" id="itemSalesByRepBtn" hidden style="margin-top:8px; width:100%;" onclick="exportItemSalesByRepExcel_()">👥 إكسل الأصناف لكل مندوب</button>
     </div>
     <div class="card" id="itemSalesTopCard" hidden>
       <div class="cardTitle">🏆 أكبر 3 أصناف في كل حساب (بالكمية وبالقيمة)</div>
@@ -2065,7 +2066,7 @@
 
   // رقم إصدار التطبيق — غيّره كل ما تعمل تحديث حقيقي، بيظهر في شاشة "إعداداتي" تحت زرار الحفظ
   // عشان لو مندوب فيه مشكلة تقدر تسأله "شايف إصدار كام؟" وتعرف على طول لو لسه شايل نسخة قديمة
-  const APP_VERSION_ = 'v2.7.0';
+  const APP_VERSION_ = 'v2.7.1';
 
   // ============ عدّاد سرعة التطبيق ============
   // بيسجل آخر 25 طلب: الوقت الكلي، ووقت السيرفر (جوجل) لوحده — الفرق بينهم = وقت النت.
@@ -5238,6 +5239,7 @@
         document.getElementById('itemSalesTotalValue').textContent = fmt(data.totals.value);
 
         state.itemSalesExportData_ = data;
+        document.getElementById('itemSalesByRepBtn').hidden = data.repName !== '__ALL__';
         renderItemSalesTop_(data);
         renderItemSalesList(data.items);
         setView('viewItemSales');
@@ -5272,6 +5274,36 @@
       totalsIsCurrency: true,
     };
     buildExcelBlob(opts)
+      .then(function(r){ showLoading(false); triggerBlobDownload(r.blob, r.fileName); })
+      .catch(onError);
+  }
+
+  // إكسل "كل المناديب": سطر لكل مندوب + صنف (اسم المندوب جنب الصنف والكمية) — بيستخدم byRep اللي بيرجع من Supabase
+  // في وضع "كل المناديب" بس، وعمود البونص فاضي عشان المسؤول يكتبه بنفسه
+  function exportItemSalesByRepExcel_(){
+    var data = state.itemSalesExportData_;
+    if(!data || data.repName !== '__ALL__'){ showMsg('اختار "كل المناديب" الأول', 'error'); return; }
+    var list = data.byRep;
+    if(!list){ showMsg('التقرير ده محتاج تحديث — اقفل الشاشة وافتحها تاني', 'error'); return; }
+    if(!list.length){ showMsg('مفيش مبيعات أصناف في الشهر ده', 'error'); return; }
+    var rows = list.map(function(r){
+      return [r.rep, r.branch || '', r.code || '', r.name, Number(r.netQty), Number(r.returnedQty || 0), '', Number(r.value)];
+    });
+    showLoading(true);
+    buildExcelBlob({
+      fileName: 'مبيعات الأصناف لكل مندوب' + (data.account ? ' - ' + data.account : '') + ' - ' + data.monthKey,
+      reportTitle: 'مبيعات الأصناف لكل مندوب' + (data.account ? ' — ' + data.account : ''),
+      meta: [
+        ['الحساب', data.account || 'كل الحسابات'],
+        ['الشهر', data.monthKey],
+        ['التاريخ', new Date().toLocaleDateString('ar-EG')],
+      ],
+      headers: ['المندوب', 'الفرع', 'الكود', 'اسم الصنف', 'صافي الكمية', 'مرتجع', 'البونص', 'القيمة'],
+      rows: rows,
+      totalsLabel: 'إجمالي القيمة',
+      totalsValue: Number(data.totals.value),
+      totalsIsCurrency: true,
+    })
       .then(function(r){ showLoading(false); triggerBlobDownload(r.blob, r.fileName); })
       .catch(onError);
   }
