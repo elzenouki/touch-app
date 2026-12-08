@@ -1516,6 +1516,11 @@
       <div class="cardTitle">اختار الفرع</div>
       <select id="staleBranchSelect" onchange="loadStale(this.value)"></select>
     </div>
+    <div class="card" id="staleCommonCard" hidden>
+      <div class="cardTitle">الرواكد المشتركة عند كل المناديب</div>
+      <div class="meta">الأصناف الراكدة في فرعين أو أكتر — سطر لكل صنف عند كل مندوب، والأصناف المشتركة في فروع أكتر فوق</div>
+      <button class="whatsapp" style="margin-top:10px; width:100%;" onclick="exportStaleCommonExcel_()">📊 إكسل الرواكد المشتركة</button>
+    </div>
     <div class="card" id="staleSeasonFilterCard" hidden>
       <div class="cardTitle">فلتر الأصناف الموسمية</div>
       <label style="display:flex; align-items:center; gap:8px; font-weight:600; margin-bottom:6px;">
@@ -2066,7 +2071,7 @@
 
   // رقم إصدار التطبيق — غيّره كل ما تعمل تحديث حقيقي، بيظهر في شاشة "إعداداتي" تحت زرار الحفظ
   // عشان لو مندوب فيه مشكلة تقدر تسأله "شايف إصدار كام؟" وتعرف على طول لو لسه شايل نسخة قديمة
-  const APP_VERSION_ = 'v2.7.1';
+  const APP_VERSION_ = 'v2.7.2';
 
   // ============ عدّاد سرعة التطبيق ============
   // بيسجل آخر 25 طلب: الوقت الكلي، ووقت السيرفر (جوجل) لوحده — الفرق بينهم = وقت النت.
@@ -5397,6 +5402,7 @@
 
         document.getElementById('staleWindowLabel').textContent = data.windowDays;
         document.getElementById('staleTitle').textContent = 'رواكد فرع: ' + (data.branch || '—');
+        document.getElementById('staleCommonCard').hidden = !state.isAdmin;
 
         var pickerCard = document.getElementById('staleBranchPickerCard');
         if (data.branches && data.branches.length){
@@ -5423,6 +5429,40 @@
 
         renderStaleList_();
         setView('viewStale');
+      })
+      .catch(onError);
+  }
+
+  // إكسل الرواكد المشتركة: بيحسب رواكد كل الفروع المسموحة للمسؤول (نفس قاعدة الشاشة: 21 يوم ورصيد)
+  // وبيطلّع الأصناف الراكدة في فرعين أو أكتر — سطر لكل صنف + مندوب، والأكتر انتشارًا فوق
+  function exportStaleCommonExcel_(){
+    showLoading(true);
+    callDirectRpc_('api_stale_common_', [state.auth])
+      .then(function(res){
+        var list = (res.rows || []).filter(function(r){ return Number(r.branchCount) >= 2; });
+        if(!list.length){ showLoading(false); showMsg('مفيش أصناف راكدة في أكتر من فرع دلوقتي 🎉', 'success'); return; }
+        var codes = {};
+        var rows = list.map(function(r){
+          codes[r.code] = 1;
+          var season = r.season === 'شتوي' ? ' ❄️' : r.season === 'صيفي' ? ' ☀️' : '';
+          return [r.name + season, r.code || '', Number(r.branchCount), r.rep || '—', r.branch,
+            r.neverSold ? 'ما اتباعش خالص' : 'واقف', Number(r.days), r.lastSupply || 'لسه ما اتوردش', Number(r.stock)];
+        });
+        var totalStock = list.reduce(function(t, r){ return t + Number(r.stock || 0); }, 0);
+        return buildExcelBlob({
+          fileName: 'الرواكد المشتركة عند كل المناديب - ' + new Date().toISOString().slice(0, 10),
+          reportTitle: 'الرواكد المشتركة عند كل المناديب',
+          meta: [
+            ['عدد الأصناف المشتركة', Object.keys(codes).length + ' صنف'],
+            ['الفروع اللي اتراجعت', res.branchesChecked + ' فرع'],
+            ['راكد يعني', 'مبيعش من ' + res.windowDays + ' يوم أو أكتر وليه رصيد'],
+            ['التاريخ', new Date().toLocaleDateString('ar-EG')],
+          ],
+          headers: ['اسم الصنف', 'الكود', 'راكد في كام فرع', 'المندوب', 'الفرع', 'الحالة', 'عدد الأيام', 'آخر توريد', 'الرصيد'],
+          rows: rows,
+          totalsLabel: 'إجمالي القطع الراكدة',
+          totalsValue: totalStock,
+        }).then(function(r){ showLoading(false); triggerBlobDownload(r.blob, r.fileName); });
       })
       .catch(onError);
   }
