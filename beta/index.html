@@ -2076,7 +2076,7 @@
 
   // رقم إصدار التطبيق — غيّره كل ما تعمل تحديث حقيقي، بيظهر في شاشة "إعداداتي" تحت زرار الحفظ
   // عشان لو مندوب فيه مشكلة تقدر تسأله "شايف إصدار كام؟" وتعرف على طول لو لسه شايل نسخة قديمة
-  const APP_VERSION_ = 'v2.7.3';
+  const APP_VERSION_ = 'v2.7.4';
 
   // ============ عدّاد سرعة التطبيق ============
   // بيسجل آخر 25 طلب: الوقت الكلي، ووقت السيرفر (جوجل) لوحده — الفرق بينهم = وقت النت.
@@ -5288,33 +5288,38 @@
       .catch(onError);
   }
 
-  // إكسل "كل المناديب": سطر لكل مندوب + صنف (اسم المندوب جنب الصنف والكمية) — بيستخدم byRep اللي بيرجع من Supabase
-  // في وضع "كل المناديب" بس، وعمود البونص فاضي عشان المسؤول يكتبه بنفسه
+  // إكسل "كل المناديب": سطر لكل مندوب + فرع + صنف، وجنب صافي الكمية رصيد الصنف الحالي عند المندوب في الفرع
+  // (نفس حسبة "أرصدتي") — بيتجاب من api_item_sales_by_rep_ وقت التصدير بس عشان الشاشة نفسها ماتتقلش.
+  // عمود البونص فاضي عشان المسؤول يكتبه بنفسه
   function exportItemSalesByRepExcel_(){
     var data = state.itemSalesExportData_;
     if(!data || data.repName !== '__ALL__'){ showMsg('اختار "كل المناديب" الأول', 'error'); return; }
-    var list = data.byRep;
-    if(!list){ showMsg('التقرير ده محتاج تحديث — اقفل الشاشة وافتحها تاني', 'error'); return; }
-    if(!list.length){ showMsg('مفيش مبيعات أصناف في الشهر ده', 'error'); return; }
-    var rows = list.map(function(r){
-      return [r.rep, r.branch || '', r.code || '', r.name, Number(r.netQty), Number(r.returnedQty || 0), '', Number(r.value)];
-    });
     showLoading(true);
-    buildExcelBlob({
-      fileName: 'مبيعات الأصناف لكل مندوب' + (data.account ? ' - ' + data.account : '') + ' - ' + data.monthKey,
-      reportTitle: 'مبيعات الأصناف لكل مندوب' + (data.account ? ' — ' + data.account : ''),
-      meta: [
-        ['الحساب', data.account || 'كل الحسابات'],
-        ['الشهر', data.monthKey],
-        ['التاريخ', new Date().toLocaleDateString('ar-EG')],
-      ],
-      headers: ['المندوب', 'الفرع', 'الكود', 'اسم الصنف', 'صافي الكمية', 'مرتجع', 'البونص', 'القيمة'],
-      rows: rows,
-      totalsLabel: 'إجمالي القيمة',
-      totalsValue: Number(data.totals.value),
-      totalsIsCurrency: true,
-    })
-      .then(function(r){ showLoading(false); triggerBlobDownload(r.blob, r.fileName); })
+    callDirectRpc_('api_item_sales_by_rep_', [state.auth, data.monthKey, data.account || ''])
+      .then(function(res){
+        var list = res.rows || [];
+        if(!list.length){ showLoading(false); showMsg('مفيش مبيعات أصناف في الشهر ده', 'error'); return; }
+        var rows = list.map(function(r){
+          var bal = r.balance == null ? '' : Number(r.balance);
+          return [r.rep, r.branch || '', r.code || '', r.name, Number(r.netQty), bal, Number(r.returnedQty || 0), '', Number(r.value)];
+        });
+        var totalValue = list.reduce(function(t, r){ return t + Number(r.value || 0); }, 0);
+        return buildExcelBlob({
+          fileName: 'مبيعات الأصناف لكل مندوب' + (data.account ? ' - ' + data.account : '') + ' - ' + data.monthKey,
+          reportTitle: 'مبيعات الأصناف لكل مندوب' + (data.account ? ' — ' + data.account : ''),
+          meta: [
+            ['الحساب', data.account || 'كل الحسابات'],
+            ['الشهر', data.monthKey],
+            ['رصيد الفرع', 'الرصيد الحالي (النهارده) عند المندوب في الفرع — زي شاشة أرصدتي'],
+            ['التاريخ', new Date().toLocaleDateString('ar-EG')],
+          ],
+          headers: ['المندوب', 'الفرع', 'الكود', 'اسم الصنف', 'صافي الكمية', 'رصيد الفرع', 'مرتجع', 'البونص', 'القيمة'],
+          rows: rows,
+          totalsLabel: 'إجمالي القيمة',
+          totalsValue: totalValue,
+          totalsIsCurrency: true,
+        }).then(function(r){ showLoading(false); triggerBlobDownload(r.blob, r.fileName); });
+      })
       .catch(onError);
   }
 
