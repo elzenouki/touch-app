@@ -1549,6 +1549,16 @@
 
   <!-- ============ شاشة أرصدتي (رصيد كل صنف لحظيًا) ============ -->
   <div id="viewBalances" hidden>
+    <div class="card" id="shortagesCard" hidden>
+      <div class="cardTitle">نواقص المناديب</div>
+      <div style="color:var(--muted); font-size:13px;">الأصناف اللي رصيدها 0 أو 1 عند كل مندوب، من الأصناف اللي باعها أو اتوردتله في الفرع قبل كده — الأكتر بيعًا آخر 60 يوم فوق</div>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button class="whatsapp" id="shortagesShowBtn" style="flex:1;" onclick="toggleShortages_()">👁️ اعرض التقرير</button>
+        <button class="whatsapp" style="flex:1;" onclick="exportShortagesExcel_()">📊 إكسل</button>
+      </div>
+      <div id="shortagesSummary" style="margin:12px 0 6px; font-size:14px; color:var(--navy);" hidden></div>
+      <div id="shortagesList" hidden></div>
+    </div>
     <div class="card" id="balancesBranchPickerCard" hidden>
       <div class="cardTitle">اختار الفرع</div>
       <select id="balancesBranchSelect" onchange="loadBalances(state.balancesRep_ || '', this.value)"></select>
@@ -2077,7 +2087,7 @@
 
   // رقم إصدار التطبيق — غيّره كل ما تعمل تحديث حقيقي، بيظهر في شاشة "إعداداتي" تحت زرار الحفظ
   // عشان لو مندوب فيه مشكلة تقدر تسأله "شايف إصدار كام؟" وتعرف على طول لو لسه شايل نسخة قديمة
-  const APP_VERSION_ = 'v2.7.5';
+  const APP_VERSION_ = 'v2.7.6';
 
   // ============ عدّاد سرعة التطبيق ============
   // بيسجل آخر 25 طلب: الوقت الكلي، ووقت السيرفر (جوجل) لوحده — الفرق بينهم = وقت النت.
@@ -5594,6 +5604,83 @@
   // ============ صفحة أرصدتي (رصيد كل صنف لحظيًا) ============
   // لأي مندوب: بتوري رصيده هو بس من غير اختيار. للمشرف: بتوري قايمة اختيار مندوب فوق (نفس منطق
   // تقييد الفروع بتاع مبيعاتي/الرواكد بالظبط)، وأي اختيار جديد بيعمل تحميل تاني لنفس الشاشة.
+  // ============ نواقص المناديب (للمسؤولين) ============
+  // الأصناف اللي رصيدها 0 أو 1 عند المندوب في الفرع، من اللي باعها أو اتوردتله هناك قبل كده (api_rep_shortages_).
+  // بيتجاب مرة واحدة لكل فتحة للشاشة ويتحفظ في state.shortages_ للعرض والإكسل
+  function fetchShortages_(){
+    if(state.shortages_) return Promise.resolve(state.shortages_);
+    return callDirectRpc_('api_rep_shortages_', [state.auth]).then(function(res){
+      var rows = res.rows || [], groups = [], byKey = {};
+      rows.forEach(function(r){
+        var k = r.rep + '|' + r.branch;
+        if(!byKey[k]){ byKey[k] = { rep: r.rep, branch: r.branch, items: [] }; groups.push(byKey[k]); }
+        byKey[k].items.push(r);
+      });
+      state.shortages_ = { rows: rows, groups: groups };
+      return state.shortages_;
+    });
+  }
+  function shortBalLabel_(b){ b = Number(b); return b < 0 ? 'بالسالب ' + fmt(b) : b === 0 ? 'خلصان' : 'فاضل 1'; }
+  function toggleShortages_(){
+    var box = document.getElementById('shortagesList'), btn = document.getElementById('shortagesShowBtn');
+    if(!box.hidden){
+      box.hidden = true; document.getElementById('shortagesSummary').hidden = true;
+      btn.textContent = '👁️ اعرض التقرير'; return;
+    }
+    showLoading(true);
+    fetchShortages_().then(function(d){
+      showLoading(false);
+      var zero = d.rows.filter(function(r){ return Number(r.balance) <= 0; }).length;
+      var sum = document.getElementById('shortagesSummary');
+      sum.innerHTML = '<b>' + d.rows.length + '</b> صنف ناقص عند <b>' + d.groups.length + '</b> مندوب/فرع · ' +
+        '<b>' + zero + '</b> خلصان و<b>' + (d.rows.length - zero) + '</b> فاضل منه 1';
+      sum.hidden = false;
+      box.innerHTML = d.groups.length ? d.groups.map(function(g){
+        return '<div class="itemRow" style="flex-direction:column; align-items:stretch; gap:4px;">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
+            '<div class="name">👤 ' + escapeHtml(g.rep) + '</div>' +
+            '<div class="total" style="white-space:nowrap;">' + g.items.length + ' صنف</div>' +
+          '</div>' +
+          (g.branch ? '<div class="meta">' + escapeHtml(g.branch) + '</div>' : '') +
+          g.items.map(function(it){
+            var red = Number(it.balance) <= 0;
+            return '<div style="display:flex; justify-content:space-between; gap:8px; font-size:13.5px; padding:5px 0; border-top:1px dashed var(--border);">' +
+              '<span>' + escapeHtml(it.name) + staleSeasonBadge_(it.season) +
+                '<br><span style="color:var(--muted); font-size:12.5px;">كود ' + escapeHtml(String(it.code || '')) +
+                (Number(it.sold60) ? ' · اتباع ' + fmt(it.sold60) + ' آخر 60 يوم' : '') +
+                (it.lastSale ? ' · آخر بيع ' + escapeHtml(it.lastSale) : '') + '</span></span>' +
+              '<b style="white-space:nowrap; color:' + (red ? 'var(--red)' : 'var(--gold-d)') + ';">' + shortBalLabel_(it.balance) + '</b>' +
+            '</div>';
+          }).join('') +
+        '</div>';
+      }).join('') : '<div class="empty">مفيش نواقص دلوقتي 🎉</div>';
+      box.hidden = false;
+      btn.textContent = '🙈 اخفي التقرير';
+    }).catch(onError);
+  }
+  function exportShortagesExcel_(){
+    showLoading(true);
+    fetchShortages_().then(function(d){
+      if(!d.rows.length){ showLoading(false); showMsg('مفيش نواقص دلوقتي 🎉', 'success'); return; }
+      var rows = d.rows.map(function(r){
+        return [r.rep, r.branch || '', r.code || '', r.name + staleSeasonBadge_(r.season), Number(r.sold60 || 0), r.lastSale || '—', Number(r.balance)];
+      });
+      return buildExcelBlob({
+        fileName: 'نواقص المناديب - ' + new Date().toISOString().slice(0, 10),
+        reportTitle: 'نواقص المناديب (رصيد 0 أو 1)',
+        meta: [
+          ['عدد الأصناف الناقصة', d.rows.length + ' صنف عند ' + d.groups.length + ' مندوب/فرع'],
+          ['الأصناف', 'اللي المندوب باعها أو اتوردتله في الفرع قبل كده'],
+          ['التاريخ', new Date().toLocaleDateString('ar-EG')],
+        ],
+        headers: ['المندوب', 'الفرع', 'الكود', 'اسم الصنف', 'مبيعات آخر 60 يوم', 'آخر بيع', 'الرصيد'],
+        rows: rows,
+        totalsLabel: 'عدد الأصناف الناقصة',
+        totalsValue: d.rows.length,
+      }).then(function(r){ showLoading(false); triggerBlobDownload(r.blob, r.fileName); });
+    }).catch(onError);
+  }
+
   function loadBalances(repName, branch){
     document.getElementById('pageTitle').textContent = state.isAdmin ? 'أرصدة المندوبين' : 'أرصدتي';
     document.getElementById('pageSub').textContent = state.user.name;
@@ -5602,6 +5689,11 @@
       .then(function(data){
         showLoading(false);
         if(data.blocked){ renderStaleBlockScreen_(data, 'balances', repName || ''); return; }
+        document.getElementById('shortagesCard').hidden = !state.isAdmin;
+        state.shortages_ = null;
+        document.getElementById('shortagesList').hidden = true;
+        document.getElementById('shortagesSummary').hidden = true;
+        document.getElementById('shortagesShowBtn').textContent = '👁️ اعرض التقرير';
         state.balancesRep_ = data.reps && data.reps.length ? data.repName : '';
         const multiB = data.repBranches && data.repBranches.length > 1;
         document.getElementById('pageSub').textContent = (data.repName || state.user.name) + (multiB ? ' — ' + data.branch : '');
