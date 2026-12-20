@@ -1907,6 +1907,7 @@
           <button type="button" onclick="rsSetFullName_()">📝 الاسم الكامل</button>
           <button type="button" onclick="rsSetJobCode_()">🔢 الكود الوظيفي</button>
         </div>
+        <div class="rsRow" style="margin-bottom:8px;"><button type="button" class="danger" onclick="rsReset_()">🧹 تصفير بيانات المندوب</button></div>
         <div class="rsRow"><button type="button" class="danger" id="rsDelBtn" onclick="rsDelete_()">حذف المندوب</button></div>
       </div>
     </div>
@@ -2076,7 +2077,7 @@
 
   // رقم إصدار التطبيق — غيّره كل ما تعمل تحديث حقيقي، بيظهر في شاشة "إعداداتي" تحت زرار الحفظ
   // عشان لو مندوب فيه مشكلة تقدر تسأله "شايف إصدار كام؟" وتعرف على طول لو لسه شايل نسخة قديمة
-  const APP_VERSION_ = 'v2.7.4';
+  const APP_VERSION_ = 'v2.7.5';
 
   // ============ عدّاد سرعة التطبيق ============
   // بيسجل آخر 25 طلب: الوقت الكلي، ووقت السيرفر (جوجل) لوحده — الفرق بينهم = وقت النت.
@@ -6077,6 +6078,59 @@
     showLoading(true);
     callApi('setRepJobCode', [state.auth, r.email, v])
       .then(function(){ showLoading(false); showMsg('تم حفظ الكود الوظيفي ✔', 'success'); refreshRepsList(); })
+      .catch(onError);
+  }
+  // ============ تصفير بيانات المندوب (للمالك بس) ============
+  // بيمسح المبيعات والمرتجعات والفواتير والجرد والتوريد (فالرصيد بيرجع صفر)، لكل الأيام أو ليوم واحد،
+  // والحضور اختياري. السيرفر (api_rep_reset_) بياخد نسخة احتياطية في deleted_backup قبل المسح.
+  function rrSummary_(c){
+    var parts = [];
+    if(c.sales) parts.push(c.sales + ' سطر بيع');
+    if(c.returns) parts.push(c.returns + ' مرتجع');
+    if(c.invoices) parts.push(c.invoices + ' فاتورة');
+    if(c.jard) parts.push(c.jard + ' جرد');
+    if(c.tawrid) parts.push(c.tawrid + ' توريد');
+    if(c.attendance) parts.push(c.attendance + ' تسجيل حضور');
+    return parts.length ? parts.join('، ') : 'مفيش بيانات';
+  }
+  function rsReset_(){
+    const r = state.adminReps_[rsIdx_];
+    if(!r) return;
+    closeRepSheet_(); clearMsg();
+    showLoading(true);
+    callDirectRpc_('api_rep_reset_', [state.auth, r.email, 'preview', '', true])
+      .then(function(pv){
+        showLoading(false);
+        var c = pv.counts;
+        if(!c.total){ showMsg('مفيش بيانات عند "' + r.name + '" تتصفر', 'success'); return; }
+        var bal = (pv.balances || []).reduce(function(t, b){ return t + Number(b.balance || 0); }, 0);
+        var days = (pv.days || []).slice(0, 8).map(function(d){
+          var p = d.day.split('-'); return p[2] + '/' + p[1] + ' (' + d.n + ')';
+        }).join('، ');
+        var day = prompt(
+          'بيانات "' + r.name + '" كلها: ' + rrSummary_(c) + '.\n' +
+          'الرصيد دلوقتي: ' + fmt(bal) + ' قطعة.\n' +
+          (days ? 'الأيام اللي عليها بيانات: ' + days + '\n' : '') +
+          '\nعاوز تمسح يوم واحد؟ اكتب تاريخه كده: 2026-12-18\nأو سيبها فاضية لمسح كل الأيام:', '');
+        if(day == null) return;
+        day = normalizeDigits(String(day)).trim().replace(/\//g, '-');
+        if(day && !/^\d{4}-\d{2}-\d{2}$/.test(day)){ showMsg('اكتب التاريخ كده: 2026-12-18', 'error'); return; }
+        var withAtt = confirm('تمسح تسجيلات الحضور كمان' + (day ? ' بتاعة اليوم ده' : '') + '؟\n\nموافق = أيوه امسح الحضور\nإلغاء = لأ، سيب الحضور زي ما هو');
+        showLoading(true);
+        return callDirectRpc_('api_rep_reset_', [state.auth, r.email, 'preview', day, withAtt]).then(function(pv2){
+          showLoading(false);
+          var c2 = pv2.counts;
+          var when = day ? 'يوم ' + day : 'كل الأيام';
+          if(!c2.total){ showMsg('مفيش بيانات عند "' + r.name + '" ' + when, 'error'); return; }
+          if(!confirm('هيتمسح من "' + r.name + '" (' + when + '):\n' + rrSummary_(c2) +
+                      '\n\nهيتاخد نسخة احتياطية الأول. متأكد إنك عاوز تكمّل؟')) return;
+          showLoading(true);
+          return callDirectRpc_('api_rep_reset_', [state.auth, r.email, 'delete', day, withAtt]).then(function(res){
+            showLoading(false);
+            showMsg('تم تصفير بيانات "' + r.name + '" (' + when + ') ✔ — اتمسح ' + res.deleted + ' سطر: ' + rrSummary_(res.counts), 'success');
+          });
+        });
+      })
       .catch(onError);
   }
   function rsDelete_(){ const r = state.adminReps_[rsIdx_]; closeRepSheet_(); handleDeleteRep(r.email, r.name); }
