@@ -1240,7 +1240,6 @@
       <button type="button" class="c2Item" id="itemBalancesLink" onclick="openScreen('itembalances')" hidden><span class="ic" style="background:#e7eefa"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#2b5fa8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8l9 5 9-5z"></path><path d="M12 13v8"></path><path d="M3 8v8l9 5 9-5V8"></path></svg></span><span class="title">رصيد الأصناف بالمندوب</span><span class="chev"></span></button>
       <button type="button" class="c2Item" id="stockValueLink" onclick="openScreen('stockvalue')" hidden><span class="ic" style="background:#e6f3eb"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#2b7a4f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle><path d="M6 12h.01M18 12h.01"></path></svg></span><span class="title">قيمة البضاعة عند المناديب</span><span class="chev"></span></button>
       <button type="button" class="c2Item" id="staleReasonsLink" onclick="openScreen('stalereasons')" hidden><span class="ic" style="background:#fbe9e5"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#b3412e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"></path></svg></span><span class="title">تقرير أسباب الركود</span><span class="chev"></span></button>
-      <button type="button" class="c2Item" id="fieldCheckTestLink" onclick="openScreen('fieldchecktest')" hidden><span class="ic" style="background:#eeeaf8"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#5b4a9c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"></path></svg></span><span class="title">🧪 اختبار فحص الموقع (تجريبي)</span><span class="chev"></span></button>
     </div>
   </div>
 
@@ -1625,23 +1624,6 @@
     </div>
     <div style="color:var(--muted); font-size:12.5px; text-align:center; padding:4px 8px;">
       نفس حساب "أرصدتي" بالظبط، بس بيورّي الصنف ده عند كل المناديب مع بعض — المناديب اللي رصيدهم صفر مش بيظهروا
-    </div>
-  </div>
-
-  <!-- ============ شاشة تجريبية: اختبار فحص الموقع (كاميرا + GPS + حركة) — تجربة داخلية بس، مش متصلة بأي حفظ ============ -->
-  <div id="viewFieldCheckTest" hidden>
-    <div class="card">
-      <div class="cardTitle">🧪 اختبار فحص الموقع</div>
-      <div style="color:var(--muted); font-size:13px; line-height:1.8; margin-bottom:12px;">
-        ده اختبار تجريبي بس (مش متسجل في أي مكان ولا متصل بأي بيع). هيطلب منك إذن الموقع، وبعدين هيفتح الكاميرا
-        يلتقط صورة فورية، وبعدين هيقيس حركة الموبايل لثانيتين. جرّبه وانت ماشي شوية وانت واقف تاني عشان تشوف الفرق.
-      </div>
-      <button type="button" class="primary" id="fctStartBtn" onclick="fctStart_()">ابدأ الاختبار</button>
-      <div id="fctStatus" style="margin-top:10px; font-weight:700; color:var(--navy);"></div>
-    </div>
-    <div class="card" id="fctResultCard" hidden>
-      <div class="cardTitle">النتيجة</div>
-      <div id="fctResult"></div>
     </div>
   </div>
 
@@ -2087,7 +2069,7 @@
 
   // رقم إصدار التطبيق — غيّره كل ما تعمل تحديث حقيقي، بيظهر في شاشة "إعداداتي" تحت زرار الحفظ
   // عشان لو مندوب فيه مشكلة تقدر تسأله "شايف إصدار كام؟" وتعرف على طول لو لسه شايل نسخة قديمة
-  const APP_VERSION_ = 'v2.7.7';
+  const APP_VERSION_ = 'v2.7.8';
 
   // ============ عدّاد سرعة التطبيق ============
   // بيسجل آخر 25 طلب: الوقت الكلي، ووقت السيرفر (جوجل) لوحده — الفرق بينهم = وقت النت.
@@ -2281,7 +2263,7 @@
   });
 
   function setView(name){
-    ['viewLogin','viewOtp','viewHome','viewInvoice','viewJard','viewTawrid','viewAdmin','viewPrices','viewMyStats','viewStale','viewBalances','viewStaleBlock','viewStaleReasons','viewInvoiceHistory','viewItemSales','viewEval','viewProfile','viewSuggestion','viewProducts','viewUsage','viewRepsTargets','viewItemTargets','viewItemBalances','viewStockValue','viewFieldCheckTest','viewAttendance'].forEach(id=>{
+    ['viewLogin','viewOtp','viewHome','viewInvoice','viewJard','viewTawrid','viewAdmin','viewPrices','viewMyStats','viewStale','viewBalances','viewStaleBlock','viewStaleReasons','viewInvoiceHistory','viewItemSales','viewEval','viewProfile','viewSuggestion','viewProducts','viewUsage','viewRepsTargets','viewItemTargets','viewItemBalances','viewStockValue','viewAttendance'].forEach(id=>{
       document.getElementById(id).hidden = (id !== name);
     });
     // حساب الموارد البشرية مفيش عنده "رئيسية" يرجعلها، فالزرار ده مالوش معنى بالنسبالهم —
@@ -2778,7 +2760,6 @@
     document.getElementById('itemBalancesLink').hidden = !(state.isAdmin || state.isOwner);
     document.getElementById('stockValueLink').hidden = !(state.isAdmin || state.isOwner);
     document.getElementById('itemTargetsLink').hidden = !(state.isAdmin || state.isOwner);
-    document.getElementById('fieldCheckTestLink').hidden = !state.isOwner;
     // الحضور والانصراف للمناديب بس — المشرفين وصاحب الحساب مش مطلوب منهم يسجلوا حضور لنفسهم
     document.getElementById('attendanceCard').hidden = state.isAdmin;
     document.querySelector('#myStatsLink .title').textContent = state.isAdmin
@@ -3421,7 +3402,6 @@
     if(name === 'itemtargets'){ loadItemTargets(state.itMonth_ || ''); return; }
     if(name === 'itembalances'){ loadItemBalances_(); return; }
     if(name === 'stockvalue'){ loadStockValue_(); return; }
-    if(name === 'fieldchecktest'){ setView('viewFieldCheckTest'); return; }
     if(name === 'attendance'){ loadAttendance_(state.isAdmin ? '__ALL__' : '', state.attMonth_ || ''); return; }
     if(name === 'balances'){ loadBalances(); return; }
     if(name === 'history'){ loadInvoiceHistory(); return; }
@@ -3812,35 +3792,7 @@
       .catch(onError);
   }
 
-  // ============ شاشة تجريبية: اختبار فحص الموقع (كاميرا + GPS + حركة) ============
-  // تجربة داخلية بس — بتاخد صلاحيات الموقع/الكاميرا/الحركة وتعرض النتيجة الخام على الشاشة،
-  // من غير ما تحفظ أي حاجة في أي مكان. الهدف إننا نجرب شكل التجربة فعليًا على موبايل حقيقي الأول.
-  function fctReadMotion_(durationMs){
-    return new Promise(function(resolve){
-      var score = 0, samples = 0, last = null;
-      function onMotion(e){
-        var a = e.accelerationIncludingGravity || e.acceleration;
-        if(!a || a.x == null){ return; }
-        if(last){
-          score += Math.abs(a.x - last.x) + Math.abs(a.y - last.y) + Math.abs(a.z - last.z);
-        }
-        last = { x: a.x, y: a.y, z: a.z };
-        samples++;
-      }
-      window.addEventListener('devicemotion', onMotion);
-      setTimeout(function(){
-        window.removeEventListener('devicemotion', onMotion);
-        resolve({ score: Math.round(score * 100) / 100, samples: samples });
-      }, durationMs);
-    });
-  }
-  // لو إذن الحركة اتمنع أو مش متاح (زي الكمبيوتر)، منوقفش الاختبار كله — نكمل من غير قياس حركة بس
-  function fctRequestMotionPermission_(){
-    if(typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function'){
-      return DeviceMotionEvent.requestPermission().catch(function(){ return 'denied'; });
-    }
-    return Promise.resolve('granted');
-  }
+  // الكاميرا والموقع (بيستخدمهم الحضور والانصراف)
   function fctGetPosition_(){
     return new Promise(function(resolve, reject){
       if(!navigator.geolocation){ reject(new Error('المتصفح ده مش بيدعم تحديد الموقع')); return; }
@@ -3927,51 +3879,6 @@
     }
     return 'محتاجين إذن الكاميرا عشان تقدر تسجل' + (err && err.message ? (' — ' + err.message) : '');
   }
-  function fctStart_(){
-    clearMsg();
-    document.getElementById('fctResultCard').hidden = true;
-    var btn = document.getElementById('fctStartBtn');
-    var status = document.getElementById('fctStatus');
-    btn.disabled = true; btn.textContent = 'جاري الفحص...';
-    status.textContent = '📷 هتفتح الكاميرا دلوقتي — التقط صورة وكمّل';
-    var coords = null, motion = null, photoDataUrl = null;
-    // لازم نفتح الكاميرا الأول وفوري (من غير أي انتظار قبلها) — المتصفحات بتمنع فتح الكاميرا/اختيار
-    // ملف لو مكانش استجابة مباشرة لضغطة المستخدم؛ أي تأخير (زي استنى GPS الأول) بيبوّظ الفتح وتفضل
-    // الشاشة عالقة من غير ما يحصل حاجة خالص
-    fctCapturePhoto_()
-      .then(function(photo){
-        photoDataUrl = photo;
-        status.textContent = '📍 بياخد إذن الموقع والحركة...';
-        return fctRequestMotionPermission_()
-          .then(function(){ return Promise.all([fctReadMotion_(2500), fctGetPosition_()]); });
-      })
-      .then(function(r){
-        motion = r[0]; coords = r[1];
-        status.textContent = '';
-        btn.disabled = false; btn.textContent = 'ابدأ الاختبار';
-        var suspicious = [];
-        if(coords.accuracy != null && coords.accuracy <= 1) suspicious.push('دقة GPS مثالية أوي (' + coords.accuracy + ' م) — ده غريب لموقع حقيقي');
-        if(motion.samples === 0) suspicious.push('مفيش قراءات حركة خالص — يمكن المتصفح مش بيدعمها على الجهاز ده');
-        var verdict = suspicious.length
-          ? '<div style="background:#fbe9e5; color:#b3412e; padding:10px 14px; border-radius:10px; font-weight:800; margin-bottom:10px;">⚠️ ' + suspicious.join('<br>') + '</div>'
-          : '<div style="background:#e6f3eb; color:#2b7a4f; padding:10px 14px; border-radius:10px; font-weight:800; margin-bottom:10px;">✔️ النتائج طبيعية</div>';
-        document.getElementById('fctResult').innerHTML = verdict +
-          '<div class="itemRow"><div class="name">الإحداثيات</div><div class="total">' + coords.latitude.toFixed(6) + ', ' + coords.longitude.toFixed(6) + '</div></div>' +
-          '<a href="https://www.google.com/maps?q=' + coords.latitude + ',' + coords.longitude + '" target="_blank" class="whatsapp" style="display:block; text-align:center; text-decoration:none; margin:10px 0;">📍 افتح الموقع على خرائط جوجل</a>' +
-          '<div class="itemRow"><div class="name">دقة GPS</div><div class="total">' + fmt(coords.accuracy) + ' متر</div></div>' +
-          '<div class="itemRow"><div class="name">الارتفاع</div><div class="total">' + (coords.altitude != null ? fmt(coords.altitude) + ' م' : '—') + '</div></div>' +
-          '<div class="itemRow"><div class="name">السرعة</div><div class="total">' + (coords.speed != null ? fmt(coords.speed) + ' م/ث' : '—') + '</div></div>' +
-          '<div class="itemRow"><div class="name">درجة الحركة (ثانيتين)</div><div class="total">' + motion.score + ' (' + motion.samples + ' قراءة)</div></div>' +
-          '<img src="' + photoDataUrl + '" style="width:100%; border-radius:12px; margin-top:10px; display:block;">';
-        document.getElementById('fctResultCard').hidden = false;
-      })
-      .catch(function(err){
-        status.textContent = '';
-        btn.disabled = false; btn.textContent = 'ابدأ الاختبار';
-        onError(err);
-      });
-  }
-
   // ============ الحضور والانصراف ============
   // بيحوّل صورة base64 لملف ويحاول يفتح شاشة المشاركة الأصلية (زي باقي التطبيق) عشان المندوب
   // يختار واتساب بنفسه ويبعتها — مفيش إرسال تلقائي (واتساب نفسه مش بيسمح بيه من غير لمسة المستخدم)
