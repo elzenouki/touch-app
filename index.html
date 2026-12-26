@@ -1067,6 +1067,14 @@
     --navy:#2b2f36; --navy2:#434a55; --navy3:#1b1e23; --bg:#f2f2f0; --card:#fafaf9; --card2:#f5f5f3; --border:#dedcd6;
     --gold:#a87d1f; --gold-light:#d3a645; --gold-d:#7c5b12; --gold-bg:#f7efda; --text:#1b1e23; --muted:#80838a; --muted2:#6b6f76;
     --blue:#434a55; --blue-bg:#e9eaec; --v3soft:#e3e2de; --v3row:#e7e6e2; --v3hsub:#d3d6db; --v3navtxt:#b4b8bf; }
+  html[data-theme="purple"]{ --v3n:#3e2a63; --v3n2:#5a3f8c; --v3n3:#291a44; --v3c:#f3f0f6; --v3card:#faf9fc; --v3g:#d6a23c; --v3gl:#f1d38c; --v3line:#ddd5e6; --v3mut:#6e6680;
+    --navy:#3e2a63; --navy2:#5a3f8c; --navy3:#291a44; --bg:#f3f0f6; --card:#faf9fc; --card2:#f5f2f9; --border:#ddd5e6;
+    --gold:#a87a20; --gold-light:#d4a64c; --gold-d:#7c5a14; --gold-bg:#f8efdc; --text:#291a44; --muted:#837b91; --muted2:#6e6680;
+    --blue:#5a3f8c; --blue-bg:#ece6f4; --v3soft:#e3dcec; --v3row:#e7e1ef; --v3hsub:#d7cdea; --v3navtxt:#b7abcc; }
+  html[data-theme="terracotta"]{ --v3n:#8a3b24; --v3n2:#a8522f; --v3n3:#5e2717; --v3c:#f7efe8; --v3card:#fdf8f4; --v3g:#d9a441; --v3gl:#f2d48e; --v3line:#ead6c8; --v3mut:#7f675b;
+    --navy:#8a3b24; --navy2:#a8522f; --navy3:#5e2717; --bg:#f7efe8; --card:#fdf8f4; --card2:#f9f2ec; --border:#ead6c8;
+    --gold:#a97a1f; --gold-light:#d6a64c; --gold-d:#7c5913; --gold-bg:#f9eedb; --text:#4a2216; --muted:#8f776b; --muted2:#7a6256;
+    --blue:#a8522f; --blue-bg:#f6e7de; --v3soft:#eedfd4; --v3row:#f0e3d9; --v3hsub:#f0d5c6; --v3navtxt:#dcb6a3; }
   .themeGrid{display:grid; grid-template-columns:repeat(3, 1fr); gap:10px;}
   .themeGrid button{display:flex; flex-direction:column; align-items:center; gap:6px; padding:10px 4px; border-radius:14px; border:1.5px solid var(--border);
     background:var(--card); color:var(--text); font-family:inherit; font-size:14px; font-weight:600; cursor:pointer;}
@@ -2101,7 +2109,7 @@
 
   // رقم إصدار التطبيق — غيّره كل ما تعمل تحديث حقيقي، بيظهر في شاشة "إعداداتي" تحت زرار الحفظ
   // عشان لو مندوب فيه مشكلة تقدر تسأله "شايف إصدار كام؟" وتعرف على طول لو لسه شايل نسخة قديمة
-  const APP_VERSION_ = 'v2.8.0';
+  const APP_VERSION_ = 'v2.8.1';
 
   // ============ الثيمات ============
   // كل ثيم بيغيّر متغيرات الألوان بس (CSS: html[data-theme=...])، والاختيار بيتحفظ على الجهاز (tz_theme)
@@ -2112,6 +2120,8 @@
     { id: 'teal', name: 'زمردي', n: '#0f4c4a', g: '#e0a63a' },
     { id: 'burgundy', name: 'عنابي', n: '#5c1f2e', g: '#c9973f' },
     { id: 'charcoal', name: 'فحمي', n: '#2b2f36', g: '#d4a63a' },
+    { id: 'purple', name: 'بنفسجي', n: '#3e2a63', g: '#d6a23c' },
+    { id: 'terracotta', name: 'طوبي', n: '#8a3b24', g: '#d9a441' },
   ];
   function currentTheme_(){ return document.documentElement.getAttribute('data-theme') || 'olive'; }
   function applyTheme_(id){
