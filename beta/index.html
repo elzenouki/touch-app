@@ -1075,6 +1075,26 @@
     --navy:#8a3b24; --navy2:#a8522f; --navy3:#5e2717; --bg:#f7efe8; --card:#fdf8f4; --card2:#f9f2ec; --border:#ead6c8;
     --gold:#a97a1f; --gold-light:#d6a64c; --gold-d:#7c5913; --gold-bg:#f9eedb; --text:#4a2216; --muted:#8f776b; --muted2:#7a6256;
     --blue:#a8522f; --blue-bg:#f6e7de; --v3soft:#eedfd4; --v3row:#f0e3d9; --v3hsub:#f0d5c6; --v3navtxt:#dcb6a3; }
+  html[data-theme="rose"]{ --v3n:#8c2f55; --v3n2:#ad4470; --v3n3:#5f1e39; --v3c:#f8eff2; --v3card:#fdf8fa; --v3g:#d4a043; --v3gl:#f1d28e; --v3line:#ecd6de; --v3mut:#80646f;
+    --navy:#8c2f55; --navy2:#ad4470; --navy3:#5f1e39; --bg:#f8eff2; --card:#fdf8fa; --card2:#faf2f5; --border:#ecd6de;
+    --gold:#a8791f; --gold-light:#d4a44a; --gold-d:#7b5813; --gold-bg:#f9eedb; --text:#4a1a2e; --muted:#917580; --muted2:#7c606b;
+    --blue:#ad4470; --blue-bg:#f7e6ed; --v3soft:#efdfe5; --v3row:#f1e3e9; --v3hsub:#f2d2df; --v3navtxt:#ddb4c4; }
+  html[data-theme="sky"]{ --v3n:#1d5f8a; --v3n2:#2b7cb0; --v3n3:#123f5e; --v3c:#eef4f8; --v3card:#f9fbfd; --v3g:#e2a83c; --v3gl:#f5d68e; --v3line:#d3e1ea; --v3mut:#5f7584;
+    --navy:#1d5f8a; --navy2:#2b7cb0; --navy3:#123f5e; --bg:#eef4f8; --card:#f9fbfd; --card2:#f2f7fa; --border:#d3e1ea;
+    --gold:#ad7c1c; --gold-light:#d9a84b; --gold-d:#81590f; --gold-bg:#fbf0d9; --text:#10324a; --muted:#728896; --muted2:#5e7482;
+    --blue:#2b7cb0; --blue-bg:#e3eff7; --v3soft:#dce8f0; --v3row:#e1ecf3; --v3hsub:#cfe3f1; --v3navtxt:#a9c6da; }
+  html[data-theme="sand"]{ --v3n:#7a5a2e; --v3n2:#97733f; --v3n3:#523b1c; --v3c:#f6f0e3; --v3card:#fcf9f2; --v3g:#c99a3b; --v3gl:#efd08b; --v3line:#e6d8bb; --v3mut:#7b6c55;
+    --navy:#7a5a2e; --navy2:#97733f; --navy3:#523b1c; --bg:#f6f0e3; --card:#fcf9f2; --card2:#f8f3e8; --border:#e6d8bb;
+    --gold:#a4771e; --gold-light:#d2a34a; --gold-d:#785712; --gold-bg:#f8eed8; --text:#3f2f17; --muted:#8b7c63; --muted2:#776850;
+    --blue:#97733f; --blue-bg:#f3eadb; --v3soft:#ece2cc; --v3row:#eee5d2; --v3hsub:#ecdcc0; --v3navtxt:#d4c09d; }
+  html[data-theme="slate"]{ --v3n:#334a5e; --v3n2:#4a6680; --v3n3:#21313f; --v3c:#f0f3f5; --v3card:#fafbfc; --v3g:#d6a53c; --v3gl:#f1d48c; --v3line:#d8dfe5; --v3mut:#64737f;
+    --navy:#334a5e; --navy2:#4a6680; --navy3:#21313f; --bg:#f0f3f5; --card:#fafbfc; --card2:#f4f6f8; --border:#d8dfe5;
+    --gold:#a97b1f; --gold-light:#d4a64b; --gold-d:#7c5a13; --gold-bg:#f8efda; --text:#1c2a36; --muted:#788691; --muted2:#65737e;
+    --blue:#4a6680; --blue-bg:#e6ecf1; --v3soft:#dfe5ea; --v3row:#e3e8ed; --v3hsub:#d3dde6; --v3navtxt:#b0bfcc; }
+  html[data-theme="forest"]{ --v3n:#1f4d33; --v3n2:#2e6b48; --v3n3:#133322; --v3c:#eef3ef; --v3card:#f9fbf9; --v3g:#d9a53a; --v3gl:#f2d48a; --v3line:#d2e0d6; --v3mut:#5f7566;
+    --navy:#1f4d33; --navy2:#2e6b48; --navy3:#133322; --bg:#eef3ef; --card:#f9fbf9; --card2:#f3f7f4; --border:#d2e0d6;
+    --gold:#aa7b1d; --gold-light:#d5a64a; --gold-d:#7d5a12; --gold-bg:#faf0d9; --text:#13301f; --muted:#738779; --muted2:#5f7466;
+    --blue:#2e6b48; --blue-bg:#e2eee6; --v3soft:#dce8df; --v3row:#e0ebe3; --v3hsub:#cfe3d6; --v3navtxt:#a8c6b2; }
   .themeGrid{display:grid; grid-template-columns:repeat(3, 1fr); gap:10px;}
   .themeGrid button{display:flex; flex-direction:column; align-items:center; gap:6px; padding:10px 4px; border-radius:14px; border:1.5px solid var(--border);
     background:var(--card); color:var(--text); font-family:inherit; font-size:14px; font-weight:600; cursor:pointer;}
@@ -2109,7 +2129,7 @@
 
   // رقم إصدار التطبيق — غيّره كل ما تعمل تحديث حقيقي، بيظهر في شاشة "إعداداتي" تحت زرار الحفظ
   // عشان لو مندوب فيه مشكلة تقدر تسأله "شايف إصدار كام؟" وتعرف على طول لو لسه شايل نسخة قديمة
-  const APP_VERSION_ = 'v2.8.1';
+  const APP_VERSION_ = 'v2.8.2';
 
   // ============ الثيمات ============
   // كل ثيم بيغيّر متغيرات الألوان بس (CSS: html[data-theme=...])، والاختيار بيتحفظ على الجهاز (tz_theme)
@@ -2122,6 +2142,11 @@
     { id: 'charcoal', name: 'فحمي', n: '#2b2f36', g: '#d4a63a' },
     { id: 'purple', name: 'بنفسجي', n: '#3e2a63', g: '#d6a23c' },
     { id: 'terracotta', name: 'طوبي', n: '#8a3b24', g: '#d9a441' },
+    { id: 'rose', name: 'وردي', n: '#8c2f55', g: '#d4a043' },
+    { id: 'sky', name: 'سماوي', n: '#1d5f8a', g: '#e2a83c' },
+    { id: 'sand', name: 'رملي', n: '#7a5a2e', g: '#c99a3b' },
+    { id: 'slate', name: 'أردوازي', n: '#334a5e', g: '#d6a53c' },
+    { id: 'forest', name: 'أخضر غابات', n: '#1f4d33', g: '#d9a53a' },
   ];
   function currentTheme_(){ return document.documentElement.getAttribute('data-theme') || 'olive'; }
   function applyTheme_(id){
