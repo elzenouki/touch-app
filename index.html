@@ -8,6 +8,7 @@
 <!-- ============ إعدادات تطبيق الويب التقدمي (PWA) — عشان يتثبت زي أي تطبيق حقيقي ============ -->
 <link rel="manifest" href="/touch-app/manifest.json">
 <meta name="theme-color" content="#3f4c22">
+<script>try{var t=localStorage.getItem('tz_theme');if(t&&t!=='olive')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 <link rel="icon" type="image/png" sizes="192x192" href="/touch-app/icons/icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="/touch-app/icons/icon-512.png">
 <!-- آيفون: تثبيت على الشاشة الرئيسية بدون شريط عنوان المتصفح -->
@@ -1044,13 +1045,39 @@
   :root{ --v3n:#3f4c22; --v3n2:#56672f; --v3n3:#2f3519; --v3c:#f3efe2; --v3card:#fbf8ee; --v3g:#d9a21b; --v3gl:#f2cf6b; --v3line:#e0d8bd; --v3mut:#6c7051;
     --navy:#3f4c22; --navy2:#56672f; --navy3:#2f3519; --bg:#f3efe2; --card:#fbf8ee; --card2:#f7f3e6; --border:#e0d8bd;
     --gold:#b8860f; --gold-light:#e0b23c; --gold-d:#8a640a; --gold-bg:#fbf1d6; --text:#2f3519; --muted:#7d7f62; --muted2:#6c7051;
-    --blue:#56672f; --blue-bg:#eef0dc; --f5title:'El Messiri','Alexandria',sans-serif; --f5hadith:'Scheherazade New','Amiri',serif; }
+    --blue:#56672f; --blue-bg:#eef0dc; --v3soft:#e8e2cb; --v3row:#ebe5cf; --v3hsub:#e4e2c6; --v3navtxt:#c9c7a8; --f5title:'El Messiri','Alexandria',sans-serif; --f5hadith:'Scheherazade New','Amiri',serif; }
+  /* ============ الثيمات: كل ثيم بيغيّر نفس المتغيرات (الزيتوني هو الافتراضي فوق) ============ */
+  html[data-theme="navy"]{ --v3n:#0e2453; --v3n2:#163f80; --v3n3:#08183b; --v3c:#f6efe0; --v3card:#fffaf0; --v3g:#c9a24a; --v3gl:#f3dc9f; --v3line:#e9d6a8; --v3mut:#6b7a99;
+    --navy:#0e2453; --navy2:#163f80; --navy3:#08183b; --bg:#f6efe0; --card:#fffaf0; --card2:#fbf6ea; --border:#e9d6a8;
+    --gold:#b38a35; --gold-light:#d9b45e; --gold-d:#8a6420; --gold-bg:#faf3e1; --text:#1c2130; --muted:#8b8676; --muted2:#736e60;
+    --blue:#2c548f; --blue-bg:#eaf0fa; --v3soft:#ece3cf; --v3row:#efe4cb; --v3hsub:#c8d8f2; --v3navtxt:#aab4d4; }
+  html[data-theme="coffee"]{ --v3n:#4a3428; --v3n2:#6b4a36; --v3n3:#2e2019; --v3c:#f4ede4; --v3card:#fbf7f1; --v3g:#c98a3d; --v3gl:#f0c98a; --v3line:#e3d3bf; --v3mut:#7a6656;
+    --navy:#4a3428; --navy2:#6b4a36; --navy3:#2e2019; --bg:#f4ede4; --card:#fbf7f1; --card2:#f7f0e6; --border:#e3d3bf;
+    --gold:#a8742a; --gold-light:#d39c4c; --gold-d:#7c5419; --gold-bg:#f8ecd9; --text:#2e2019; --muted:#8a7766; --muted2:#75624f;
+    --blue:#6b4a36; --blue-bg:#f1e7dc; --v3soft:#eadfd0; --v3row:#ece2d4; --v3hsub:#e8d8c6; --v3navtxt:#cdb9a4; }
+  html[data-theme="teal"]{ --v3n:#0f4c4a; --v3n2:#17706b; --v3n3:#0a3332; --v3c:#eef4f1; --v3card:#f8fbf9; --v3g:#e0a63a; --v3gl:#f4d38a; --v3line:#cfe0da; --v3mut:#5d7774;
+    --navy:#0f4c4a; --navy2:#17706b; --navy3:#0a3332; --bg:#eef4f1; --card:#f8fbf9; --card2:#f2f7f4; --border:#cfe0da;
+    --gold:#b07d1c; --gold-light:#dba84a; --gold-d:#855c0f; --gold-bg:#fbf0d8; --text:#12302f; --muted:#6f8583; --muted2:#5d7472;
+    --blue:#17706b; --blue-bg:#e1efec; --v3soft:#dbe8e4; --v3row:#e0ebe7; --v3hsub:#cfe6e1; --v3navtxt:#a9c8c3; }
+  html[data-theme="burgundy"]{ --v3n:#5c1f2e; --v3n2:#7e2c40; --v3n3:#3d1420; --v3c:#f6eeea; --v3card:#fcf8f6; --v3g:#c9973f; --v3gl:#efd08f; --v3line:#e8d5cc; --v3mut:#7d6268;
+    --navy:#5c1f2e; --navy2:#7e2c40; --navy3:#3d1420; --bg:#f6eeea; --card:#fcf8f6; --card2:#f8f1ee; --border:#e8d5cc;
+    --gold:#a9792a; --gold-light:#d4a34f; --gold-d:#7d561a; --gold-bg:#f8eddb; --text:#3d1420; --muted:#8c7479; --muted2:#77606a;
+    --blue:#7e2c40; --blue-bg:#f4e6e8; --v3soft:#ecdfd9; --v3row:#eee2dc; --v3hsub:#ecd3d8; --v3navtxt:#d1b2b9; }
+  html[data-theme="charcoal"]{ --v3n:#2b2f36; --v3n2:#434a55; --v3n3:#1b1e23; --v3c:#f2f2f0; --v3card:#fafaf9; --v3g:#d4a63a; --v3gl:#f1d48a; --v3line:#dedcd6; --v3mut:#6b6f76;
+    --navy:#2b2f36; --navy2:#434a55; --navy3:#1b1e23; --bg:#f2f2f0; --card:#fafaf9; --card2:#f5f5f3; --border:#dedcd6;
+    --gold:#a87d1f; --gold-light:#d3a645; --gold-d:#7c5b12; --gold-bg:#f7efda; --text:#1b1e23; --muted:#80838a; --muted2:#6b6f76;
+    --blue:#434a55; --blue-bg:#e9eaec; --v3soft:#e3e2de; --v3row:#e7e6e2; --v3hsub:#d3d6db; --v3navtxt:#b4b8bf; }
+  .themeGrid{display:grid; grid-template-columns:repeat(3, 1fr); gap:10px;}
+  .themeGrid button{display:flex; flex-direction:column; align-items:center; gap:6px; padding:10px 4px; border-radius:14px; border:1.5px solid var(--border);
+    background:var(--card); color:var(--text); font-family:inherit; font-size:14px; font-weight:600; cursor:pointer;}
+  .themeGrid button.on{border-color:var(--gold); box-shadow:0 0 0 2px var(--gold-light);}
+  .themeGrid .sw{width:38px; height:38px; border-radius:50%; border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.18);}
   body{font-family:'Alexandria','Cairo','Segoe UI',Tahoma,Arial,sans-serif !important; font-weight:500;}
   h1, h2, .cardTitle, .c2Name, .stepHead, #pageTitle{font-family:var(--f5title) !important;}
   /* هيدر الشاشات الداخلية: زيتوني سادة بخط خردلي */
   .header{background:linear-gradient(160deg, var(--v3n2), var(--v3n) 60%, var(--v3n3)) !important; background-size:100% 100% !important;
     box-shadow:inset 0 -3px 0 var(--v3g), 0 8px 20px rgba(47,53,25,.2) !important;}
-  .header .sub{color:#e4e2c6 !important;}
+  .header .sub{color:var(--v3hsub) !important;}
   .hadithBox{border-color:rgba(242,207,107,.55) !important; background:rgba(255,255,255,.07) !important;}
   .hadithBox .hadithText{font-family:var(--f5hadith) !important; font-size:18px !important; color:#fbf8ee !important; line-height:1.7 !important;}
   .hadithBox .hadithRef{color:var(--v3gl) !important;}
@@ -1067,7 +1094,7 @@
   .v3Head .c2Hadith .hadithText{font-family:var(--f5hadith) !important; color:#fbf8ee !important; font-size:21px !important; line-height:1.7 !important;}
   .v3Head .c2Hadith .hadithRef{color:var(--v3gl) !important; font-size:13px !important; font-weight:600 !important;}
   .c2Stats{margin:14px 16px 0 !important; border:1px solid var(--v3line) !important; border-radius:20px !important; box-shadow:0 6px 18px rgba(47,53,25,.06) !important;}
-  .c2Ring{background:conic-gradient(var(--v3n) calc(var(--pct) * 1%), #e8e2cb 0) !important;}
+  .c2Ring{background:conic-gradient(var(--v3n) calc(var(--pct) * 1%), var(--v3soft) 0) !important;}
   .c2Tile span{font-size:13.5px !important; font-weight:500 !important;}
   .c2Tile b{font-size:27px !important; font-weight:700 !important; color:var(--v3n3);}
   .c2Tiles .c2Tile:last-child b{color:var(--v3n) !important;}
@@ -1079,20 +1106,20 @@
   .c2Row3 button{height:64px !important; border:1px solid var(--v3line) !important; color:var(--v3n3) !important; font-size:16px !important; font-weight:600 !important;}
   .c2Row3 button svg{stroke:var(--v3n) !important;}
   .c2Sheet{border-color:var(--v3line) !important;}
-  .c2Sheet .c2Item{border-bottom-color:#ebe5cf !important; font-size:16px;}
+  .c2Sheet .c2Item{border-bottom-color:var(--v3row) !important; font-size:16px;}
   .v3Nav{background:var(--v3n3) !important; box-shadow:0 12px 28px rgba(47,53,25,.3) !important; height:72px !important;}
-  .v3Nav button{color:#c9c7a8 !important; font-size:13px !important; font-weight:500 !important;}
+  .v3Nav button{color:var(--v3navtxt) !important; font-size:13px !important; font-weight:500 !important;}
   .v3Nav button.on{background:var(--v3g) !important; color:var(--v3n3) !important; font-weight:700 !important;}
   /* الكروت والزراير */
   button.primary{background:var(--v3n) !important; border-color:var(--v3n) !important; box-shadow:none !important;}
   button.finalize{background:var(--v3n) !important; color:#fbf8ee !important; box-shadow:inset 0 0 0 2px var(--v3g), 0 8px 18px rgba(47,53,25,.2) !important;}
-  body.c2dark #viewInvoice .itemRow{border-color:#ebe5cf !important;}
+  body.c2dark #viewInvoice .itemRow{border-color:var(--v3row) !important;}
   body.c2dark #viewInvoice #addBtn{color:var(--gold-d) !important;}
   body.c2dark #viewInvoice .badge{background:var(--gold-bg) !important;}
   .stepHead #stepHeadCount{color:var(--gold-d) !important;}
-  .stepRow{border-color:#ebe5cf !important;}
+  .stepRow{border-color:var(--v3row) !important;}
   .stepRow .sb.plus{background:var(--v3n) !important; color:#fbf8ee !important;}
-  .stepRow .sb.minus{background:#e8e2cb !important; color:var(--v3n3) !important;}
+  .stepRow .sb.minus{background:var(--v3soft) !important; color:var(--v3n3) !important;}
   .stepManualToggle, .admAddToggle{color:var(--gold-d) !important;}
   .c2Chips button.on, .admTabs button.on, .supChips button.on{background:var(--v3n) !important; color:#fbf8ee !important; box-shadow:inset 0 0 0 1.5px var(--v3g) !important;}
   .c2InvBar{background:var(--v3n3) !important; box-shadow:inset 0 3px 0 var(--v3g), 0 -10px 30px rgba(47,53,25,.25) !important;}
@@ -1908,6 +1935,11 @@
   <!-- ============ شاشة إعداداتي (بيانات المندوب) ============ -->
   <div id="viewProfile" hidden>
     <div class="card">
+      <div class="cardTitle">🎨 ثيم التطبيق</div>
+      <div class="themeGrid" id="themeGrid"></div>
+      <div style="color:var(--muted); font-size:12.5px; margin-top:8px;">الثيم بيتحفظ على الموبايل ده بس</div>
+    </div>
+    <div class="card">
       <div class="cardTitle">بياناتي</div>
       <div class="profilePhotoWrap">
         <img id="profilePhotoImg" class="profilePhotoImg" hidden>
@@ -2069,7 +2101,37 @@
 
   // رقم إصدار التطبيق — غيّره كل ما تعمل تحديث حقيقي، بيظهر في شاشة "إعداداتي" تحت زرار الحفظ
   // عشان لو مندوب فيه مشكلة تقدر تسأله "شايف إصدار كام؟" وتعرف على طول لو لسه شايل نسخة قديمة
-  const APP_VERSION_ = 'v2.7.8';
+  const APP_VERSION_ = 'v2.8.0';
+
+  // ============ الثيمات ============
+  // كل ثيم بيغيّر متغيرات الألوان بس (CSS: html[data-theme=...])، والاختيار بيتحفظ على الجهاز (tz_theme)
+  const THEMES_ = [
+    { id: 'olive', name: 'زيتوني', n: '#3f4c22', g: '#d9a21b' },
+    { id: 'navy', name: 'كحلي', n: '#0e2453', g: '#c9a24a' },
+    { id: 'coffee', name: 'قهوة', n: '#4a3428', g: '#c98a3d' },
+    { id: 'teal', name: 'زمردي', n: '#0f4c4a', g: '#e0a63a' },
+    { id: 'burgundy', name: 'عنابي', n: '#5c1f2e', g: '#c9973f' },
+    { id: 'charcoal', name: 'فحمي', n: '#2b2f36', g: '#d4a63a' },
+  ];
+  function currentTheme_(){ return document.documentElement.getAttribute('data-theme') || 'olive'; }
+  function applyTheme_(id){
+    var t = THEMES_.filter(function(x){ return x.id === id; })[0] || THEMES_[0];
+    if(t.id === 'olive') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', t.id);
+    try{ localStorage.setItem('tz_theme', t.id); }catch(e){}
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if(meta) meta.setAttribute('content', t.n);
+    renderThemePicker_();
+  }
+  function renderThemePicker_(){
+    var el = document.getElementById('themeGrid');
+    if(!el) return;
+    var cur = currentTheme_();
+    el.innerHTML = THEMES_.map(function(t){
+      return '<button type="button" class="' + (t.id === cur ? 'on' : '') + '" onclick="applyTheme_(\'' + t.id + '\')">' +
+        '<span class="sw" style="background:linear-gradient(135deg, ' + t.n + ' 55%, ' + t.g + ' 55%);"></span>' + t.name + '</button>';
+    }).join('');
+  }
 
   // ============ عدّاد سرعة التطبيق ============
   // بيسجل آخر 25 طلب: الوقت الكلي، ووقت السيرفر (جوجل) لوحده — الفرق بينهم = وقت النت.
@@ -7151,7 +7213,10 @@
   // ============ إعداداتي (بيانات المندوب: صورة، سن، خبرة، إجازة أسبوعية) ============
   let selectedWeeklyOff_ = [];
 
+  try{ (function(){ var t = THEMES_.filter(function(x){ return x.id === currentTheme_(); })[0]; var m = document.querySelector('meta[name="theme-color"]'); if(t && m) m.setAttribute('content', t.n); })(); }catch(e){}
+
   function loadProfile(){
+    renderThemePicker_();
     document.getElementById('pageTitle').textContent = 'إعداداتي';
     document.getElementById('pageSub').textContent = state.user.name;
     showLoading(true);
