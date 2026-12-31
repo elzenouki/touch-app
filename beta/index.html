@@ -2129,7 +2129,7 @@
 
   // رقم إصدار التطبيق — غيّره كل ما تعمل تحديث حقيقي، بيظهر في شاشة "إعداداتي" تحت زرار الحفظ
   // عشان لو مندوب فيه مشكلة تقدر تسأله "شايف إصدار كام؟" وتعرف على طول لو لسه شايل نسخة قديمة
-  const APP_VERSION_ = 'v2.8.2';
+  const APP_VERSION_ = 'v2.8.3';
 
   // ============ الثيمات ============
   // كل ثيم بيغيّر متغيرات الألوان بس (CSS: html[data-theme=...])، والاختيار بيتحفظ على الجهاز (tz_theme)
@@ -3649,7 +3649,7 @@
       return '<div class="rtRow' + (hasT ? '' : ' noT') + '">' +
         '<div class="top">' +
           '<span class="rk">' + (hasT ? rank : '–') + '</span>' +
-          '<div class="nm">' + escapeHtml(r.name) + '<small>📍 ' + escapeHtml((r.branches || []).join('، ') || '—') + ' · ' + r.days + ' يوم بيع</small></div>' +
+          '<div class="nm">' + escapeHtml(r.name) + (r.deleted ? ' <span style="font-size:11px; font-weight:700; color:var(--red); background:var(--red-bg); border-radius:8px; padding:1px 7px; vertical-align:middle;">محذوف</span>' : '') + '<small>📍 ' + escapeHtml((r.branches || []).join('، ') || '—') + ' · ' + r.days + ' يوم بيع</small></div>' +
           '<span class="pc" style="color:' + c + '">' + (hasT ? p + '%' : 'مفيش تارجت') + '</span>' +
         '</div>' +
         (hasT ? '<div class="bar"><i style="width:' + Math.min(100, Math.max(0, p)) + '%; background:' + c + '"></i>' + expMark + '</div>' : '<div style="height:8px"></div>') +
@@ -3675,7 +3675,7 @@
       .concat(d.current ? ['محتاج في اليوم', 'المتوقع آخر الشهر %'] : []);
     const rows = (d.rows || []).map(function(r){
       const hasT = r.target != null && Number(r.target) > 0;
-      const row = [r.name, (r.branches || []).join('، ') || '—', num(r.days), num(r.gross), num(r.ret), num(r.net),
+      const row = [r.name + (r.deleted ? ' (محذوف)' : ''), (r.branches || []).join('، ') || '—', num(r.days), num(r.gross), num(r.ret), num(r.net),
         hasT ? Number(r.target) : 'مفيش تارجت', hasT ? num(r.pct) : '', hasT ? Math.max(0, Number(r.remaining) || 0) : ''];
       if(d.current) row.push(hasT && Number(r.pct) < 100 ? num(r.needPerDay) : '', hasT ? num(r.forecast) : '');
       return row;
