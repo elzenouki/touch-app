@@ -2129,7 +2129,7 @@
 
   // رقم إصدار التطبيق — غيّره كل ما تعمل تحديث حقيقي، بيظهر في شاشة "إعداداتي" تحت زرار الحفظ
   // عشان لو مندوب فيه مشكلة تقدر تسأله "شايف إصدار كام؟" وتعرف على طول لو لسه شايل نسخة قديمة
-  const APP_VERSION_ = 'v2.8.3';
+  const APP_VERSION_ = 'v2.8.4';
 
   // ============ الثيمات ============
   // كل ثيم بيغيّر متغيرات الألوان بس (CSS: html[data-theme=...])، والاختيار بيتحفظ على الجهاز (tz_theme)
@@ -3488,7 +3488,7 @@
     if(name === 'jard'){ loadJard(); return; }
     if(name === 'tawrid'){ loadTawrid(); return; }
     if(name === 'admin'){ loadAdmin(); return; }
-    if(name === 'prices'){ loadPrices(); return; }
+    if(name === 'prices'){ loadPrices(); loadRefPrices_(); return; }
     if(name === 'mystats'){ loadMyStats(); return; }
     if(name === 'itemsales'){ state.itemSalesAccount_ = ''; loadItemSalesReport(); return; }
     if(name === 'eval'){ loadEval(); return; }
@@ -3711,6 +3711,33 @@
   });
   // ============ تارجت الأصناف بالمندوب + بونص (للمشرفين) — دوال جديدة بالكامل،
   // بتنادي دوال SQL جديدة (api_item_targets_*) من غير ما تلمس api/api_core الأصليين ============
+  // ============ تنبيه السعر الغريب ============
+  // السعر المعتاد لكل صنف (وسيط أسعار كل المناديب آخر 120 يوم) — بيتجاب من السيرفر ويتحفظ على الجهاز 12 ساعة.
+  // لو المندوب كتب سعر أكبر من المعتاد بـ 2.5 مرة أو أقل منه بـ 2.5 مرة، بننبهه قبل الترحيل (زي 41000 بدل 4100).
+  const PRICE_ODD_RATIO_ = 2.5;
+  function priceKey_(n){ return String(n || '').replace(/\s+/g, ' ').trim(); }
+  function loadRefPrices_(){
+    if(!state.auth) return Promise.resolve(state.refPrices_ || {});
+    const c = localCacheGet_('refPrices');
+    if(c && c.v && c.t && (Date.now() - c.t) < 12 * 3600 * 1000){ state.refPrices_ = c.v; return Promise.resolve(c.v); }
+    if(c && c.v) state.refPrices_ = c.v; // نستخدم القديم لحد ما الجديد يوصل
+    return callDirectRpc_('api_ref_prices_', [state.auth])
+      .then(function(r){
+        const m = {};
+        Object.keys((r && r.prices) || {}).forEach(function(k){ m[priceKey_(k)] = Number(r.prices[k]); });
+        state.refPrices_ = m; localCacheSet_('refPrices', m);
+        return m;
+      })
+      .catch(function(){ return state.refPrices_ || {}; }); // النت فاصل؟ من غير تنبيه، ومانوقفش حاجة
+  }
+  // بترجع السعر المعتاد لو السعر ده غريب، وإلا null
+  function oddPriceRef_(name, price){
+    const ref = state.refPrices_ && state.refPrices_[priceKey_(name)];
+    const pr = Number(price);
+    if(!ref || !(ref > 0) || !(pr > 0)) return null;
+    return (pr > ref * PRICE_ODD_RATIO_ || pr < ref / PRICE_ODD_RATIO_) ? ref : null;
+  }
+
   function callDirectRpc_(fn, args){
     return fetch('https://llbvttieimysqxyrdwph.supabase.co/rest/v1/rpc/' + fn, {
       method: 'POST',
@@ -6415,6 +6442,7 @@
     document.getElementById('pageTitle').textContent = isReturns ? 'تسجيل مرتجع' : 'تسجيل مبيعات';
     document.getElementById('pageSub').textContent = state.user.name;
     document.getElementById('invBadge').textContent = state.user.name;
+    loadRefPrices_();
 
     acReset(AC_CONFIGS.item);
     renderChips_();
@@ -6546,8 +6574,10 @@
     document.getElementById('reviewConfirmBtn').disabled = false;
     const isReturns = (state.screen === 'returns');
     const body = document.getElementById('reviewBody');
-    let total = 0;
+    let total = 0, oddCount = 0;
     const rowsHtml = state.draftItems.map(function(it){
+      const oddRef = oddPriceRef_(it.itemName, it.price);
+      if(oddRef) oddCount++;
       const qty = isReturns ? -Number(it.qty) : Number(it.qty);
       const rowTotal = draftLineValue_(it, isReturns);
       total += rowTotal;
@@ -6558,6 +6588,7 @@
             '<div class="rName">' + escapeHtml(it.itemName) + escapeHtml(kindSuffix) + '</div>' +
             '<div class="rMeta">' + fmt(qty) + ' × ' + fmt(it.price) + '</div>' +
             (isReturns && it.returnReason ? '<div class="rMeta">السبب: ' + escapeHtml(it.returnReason) + '</div>' : '') +
+            (oddRef ? '<div style="margin-top:4px; background:var(--red-bg); color:var(--red); border-radius:8px; padding:3px 8px; font-size:12.5px; font-weight:700;">⚠️ السعر المعتاد حوالي ' + fmt(Math.round(oddRef)) + ' — راجع السعر</div>' : '') +
           '</div>' +
           '<div class="rTotal' + (rowTotal < 0 ? ' neg' : '') + '">' + fmt(rowTotal) + '</div>' +
         '</div>'
@@ -6568,6 +6599,7 @@
         '<span>المندوب: ' + escapeHtml(state.user.name) + '</span>' +
         '<span>النوع: ' + (isReturns ? 'مرتجع' : 'بيع') + '</span>' +
       '</div>' +
+      (oddCount ? '<div style="background:var(--red-bg); color:var(--red); border:1px solid var(--red); border-radius:10px; padding:8px 12px; margin:8px 0; font-weight:800; font-size:14px;">⚠️ في ' + (oddCount === 1 ? 'صنف سعره' : oddCount + ' أصناف أسعارهم') + ' بعيد أوي عن السعر المعتاد. لو في غلط ارجع وعدّله قبل الترحيل.</div>' : '') +
       rowsHtml +
       '<div class="reviewTotal"><span>الإجمالي</span><span>' + fmt(total) + '</span></div>';
     document.getElementById('reviewOverlay').hidden = false;
@@ -7145,6 +7177,13 @@
       }
     });
     if(!items.length){ showMsg('اكتب سعر صنف واحد على الأقل قبل الحفظ', 'error'); return; }
+    const odd = items.filter(function(it){
+      // نسأل بس عن الأسعار اللي اتغيرت، عشان السعر القديم المحفوظ مايفضلش يسأل كل مرة
+      return Number(state.myPrices[it.itemName]) !== it.price && oddPriceRef_(it.itemName, it.price);
+    });
+    if(odd.length && !confirm('⚠️ الأسعار دي بعيدة أوي عن السعر المعتاد:\n\n' + odd.map(function(it){
+        return '• ' + it.itemName + ': كتبت ' + fmt(it.price) + ' والمعتاد حوالي ' + fmt(Math.round(oddPriceRef_(it.itemName, it.price)));
+      }).join('\n') + '\n\nمتأكد إنك عاوز تحفظها كده؟')) return;
     showLoading(true);
     callApi('savePrices', [state.auth, items])
       .then(function(result){
